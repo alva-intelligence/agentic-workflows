@@ -1,9 +1,9 @@
 {
-  "version": "4.2.1",
-  "updated": "2026-11-05",
+  "version": "4.2.2",
+  "updated": "2026-12-02",
   "files": {
     "VERSION": {
-      "sha256": "e5d77a995a7d89c4b24498cb8947c3b40e53f4d2c0ba2380796cdb059d237848",
+      "sha256": "1467d465785bff74035e6f7cc652495a7a5f0c4e182e0d16c0db514beea967de",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -33,7 +33,7 @@
       "type": "fragment"
     },
     "agents/AGENTS.md.template": {
-      "sha256": "def92a377d64e421d0184c58d93b12b638b8938cd79944389e7d6970cdcf5060",
+      "sha256": "1818a1c9f669a9206ba920678b5d2f9d87a68e48ae5b58bbadc4011b77cf07ef",
       "install_to": ".agentic-workflows/AGENTS.md.template",
       "type": "template"
     },
