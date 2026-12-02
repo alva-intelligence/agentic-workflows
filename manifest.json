@@ -27,6 +27,11 @@
       "install_to": ".agentic-workflows/fragments/service-registry.core.md",
       "type": "fragment"
     },
+    "agents/fragments/ui-design-system.md": {
+      "sha256": "04c2aac0aa452a1bc70258291a051329aaeb6d65df233f0566ac3511149bbc14",
+      "install_to": ".agentic-workflows/fragments/ui-design-system.md",
+      "type": "fragment"
+    },
     "agents/AGENTS.md.template": {
       "sha256": "def92a377d64e421d0184c58d93b12b638b8938cd79944389e7d6970cdcf5060",
       "install_to": ".agentic-workflows/AGENTS.md.template",

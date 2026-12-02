@@ -188,7 +188,20 @@ with tempfile.TemporaryDirectory() as temp_dir:
         return (workspace / "AGENTS.md").read_text()
 
     # Upgrade: distributed VERSION must override the stale cached .version.
-    assert "> **Version:** 4.1.0" in regenerate()
+    generated = regenerate()
+    assert "> **Version:** 4.1.0" in generated
+    # frndUI v3 is mandatory for UI work in web/. The section is generated, so
+    # an agent that starts at the workspace root reads it too, and it sits
+    # before the long workflow rules so it is read early. web/AGENTS.md keeps
+    # the full rules; this section points there.
+    assert "{{FRAGMENT:" not in generated, "a fragment marker was not resolved"
+    ui = generated.find("## UI and design system: frndUI v3")
+    assert ui != -1, "the frndUI v3 section is missing"
+    assert ui < generated.find("## Workflow Rules")
+    ui_section = generated[ui:generated.find("\n## ", ui + 1)]
+    for needle in ("MUST", "`web/DESIGN.md`", "`frndos-ui`", "`bun run lint:ds`",
+                   "`frndos-lint-ds-fix`", "`web/AGENTS.md`"):
+        assert needle in ui_section, needle
     # Fresh: no cached .version, still the distributed VERSION.
     (cache / ".version").unlink()
     (workspace / "AGENTS.md").unlink()
