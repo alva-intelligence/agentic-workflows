@@ -19,6 +19,7 @@ Never invent a colour, size or component: no hex, `bg-[#…]`, `text-[Npx]` or r
 new code. When `web/DESIGN.md`, a skill and your memory disagree, `web/DESIGN.md` wins (and Doop above
 it).
 
-> `web/AGENTS.md` is maintained in the frnd-web repo, not generated. Run `update-check.sh` and
-> `generate-agents.sh` from the workspace root only; never inside `web/` (or any service repo), where
-> they would overwrite that repo's own `AGENTS.md`.
+> `web/AGENTS.md` is maintained in the frnd-web repo, not generated. `update-check.sh` and
+> `generate-agents.sh` write only the workspace root's `AGENTS.md`: run from inside `web/` (or any
+> service repo) they skip the git checkout and use the installed workspace above it
+> (`.agentic-workflows/`), and stop when there is none.

@@ -71,7 +71,12 @@ and its config loaded, not that two clients sync.
 bash .agentic-workflows/scripts/update-check.sh
 ```
 
-If the script doesn't exist, bootstrap it:
+Run it from the workspace root or anywhere inside it: from a service repo (`web/`) it walks up to
+the workspace and never writes the repo's own `AGENTS.md`. If it stops with "is a git repository,
+not the workspace root", you are in a repo with no workspace above it: `cd` to the workspace root
+(or set `AW_WORKSPACE_ROOT=<path>`).
+
+If the script doesn't exist, bootstrap it from the workspace root:
 ```bash
 curl -sL "https://raw.githubusercontent.com/alva-intelligence/agentic-workflows/main/scripts/update-check.sh" \
   -o /tmp/aw-update-check.sh && bash /tmp/aw-update-check.sh --bootstrap

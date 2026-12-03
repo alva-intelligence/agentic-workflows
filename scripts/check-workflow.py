@@ -233,6 +233,7 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
     env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "FAKE_REMOTE": str(remote)}
     env.pop("AW_BRANCH", None)
     env.pop("OFFLINE", None)
+    env.pop("AW_WORKSPACE_ROOT", None)
     notice = "Model catalog review pending (advisory)"
     for mode in ("fresh", "cached"):
         workspace = fixture / mode
@@ -281,6 +282,144 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
         assert notice not in update(offline=True)
         for name, content in preserved.items():
             assert (workspace / name).read_text() == content, name
+
+    # A service repo (web/, api/, ...) is a git checkout that carries its own
+    # AGENTS.md, and frnd-web even commits a .workflow-state.json. Run from in
+    # there, the scripts used to take it for the workspace root and overwrite
+    # the repo's AGENTS.md with the generated one. The root is the plain
+    # folder above; a service repo is skipped on the way up.
+    workspace = fixture / "cached"
+    cache = workspace / ".agentic-workflows"
+    web = workspace / "web"
+    (web / ".git").mkdir(parents=True)
+    (web / "src" / "app").mkdir(parents=True)
+    service_rules = "# frnd-web rules, maintained in the repo\n"
+    (web / "AGENTS.md").write_text(service_rules)
+    (web / ".workflow-state.json").write_text('{"active_feature":null,"features":{}}\n')
+    root_agents = workspace / "AGENTS.md"
+    for cwd in (web, web / "src" / "app"):
+        root_agents.write_text("stale\n")
+        result = subprocess.run(
+            ["bash", str(workspace / ".agentic-workflows/scripts/generate-agents.sh")],
+            cwd=cwd, env=env, capture_output=True, text=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "## Workflow Rules" in root_agents.read_text(), cwd
+        assert (web / "AGENTS.md").read_text() == service_rules, cwd
+    (cache / ".version").write_text("0.0.0\n")
+    root_agents.unlink()
+    result = subprocess.run(["bash", str(cache / "scripts/update-check.sh")], cwd=web,
+                            env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    ws_line = re.search(r"Workspace: (\S+)", re.sub(r"\x1b\[[0-9;]*m", "", result.stdout))
+    assert ws_line and Path(ws_line[1]).resolve() == workspace.resolve(), result.stdout
+    assert (web / "AGENTS.md").read_text() == service_rules
+    assert not (web / ".agentic-workflows").exists()
+    assert not (web / "CLAUDE.md").exists()
+    assert "## Workflow Rules" in root_agents.read_text(), "update-check regenerated the root"
+    # A worktree's .git is a file; it is a service repo all the same.
+    wt = workspace / "web-wt"
+    wt.mkdir()
+    (wt / ".git").write_text("gitdir: ../web/.git/worktrees/wt\n")
+    (wt / "AGENTS.md").write_text(service_rules)
+    result = subprocess.run(["bash", str(cache / "scripts/generate-agents.sh")], cwd=wt,
+                            env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (wt / "AGENTS.md").read_text() == service_rules
+
+    # A lone service repo (no workspace above it) is refused, not bootstrapped
+    # into: that is the overwrite this guards against.
+    lone = fixture / "lone-web"
+    (lone / ".git").mkdir(parents=True)
+    (lone / "AGENTS.md").write_text(service_rules)
+    for script in (ROOT / "scripts/update-check.sh", ROOT / "scripts/generate-agents.sh"):
+        args = ["--bootstrap"] if script.name == "update-check.sh" else []
+        result = subprocess.run(["bash", str(script), *args], cwd=lone,
+                                env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+        assert result.returncode != 0, script.name
+        assert "workspace root" in result.stdout + result.stderr, script.name
+        assert (lone / "AGENTS.md").read_text() == service_rules, script.name
+        assert not (lone / ".agentic-workflows").exists(), script.name
+    # Past a service repo, only an installed workspace (.agentic-workflows/)
+    # counts: a hand-written AGENTS.md higher up is someone's own file.
+    notes = fixture / "notes"
+    hand_written = "# my own notes, not generated\n"
+    (notes / "repo" / ".git").mkdir(parents=True)
+    (notes / "repo" / "AGENTS.md").write_text(service_rules)
+    (notes / "AGENTS.md").write_text(hand_written)
+    for script in (ROOT / "scripts/update-check.sh", ROOT / "scripts/generate-agents.sh"):
+        args = ["--bootstrap"] if script.name == "update-check.sh" else []
+        result = subprocess.run(["bash", str(script), *args], cwd=notes / "repo",
+                                env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+        assert result.returncode != 0, script.name
+        assert (notes / "AGENTS.md").read_text() == hand_written, script.name
+        assert not (notes / ".agentic-workflows").exists(), script.name
+    # An AW_WORKSPACE_ROOT that is not a directory stops; it never means "/".
+    for script in (ROOT / "scripts/update-check.sh", ROOT / "scripts/generate-agents.sh"):
+        result = subprocess.run(["bash", str(script)], cwd=fixture,
+                                env={**env, "OFFLINE": "0", "AW_WORKSPACE_ROOT": str(fixture / "missing")},
+                                capture_output=True, text=True)
+        assert result.returncode != 0, script.name
+        assert "AW_WORKSPACE_ROOT" in result.stdout + result.stderr, script.name
+    # AW_WORKSPACE_ROOT names the root explicitly (a workspace kept in git).
+    result = subprocess.run(["bash", str(ROOT / "scripts/update-check.sh"), "--bootstrap"],
+                            cwd=lone, env={**env, "OFFLINE": "0", "AW_WORKSPACE_ROOT": str(lone)},
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (lone / ".agentic-workflows").is_dir()
+
+    # A workspace kept in git (setup-workspace mono-repo, or a root someone ran
+    # `git init` in) that is already installed keeps working with no env var:
+    # no error at any session start after this release.
+    kept = fixture / "kept-in-git"
+    kept.mkdir()
+    result = subprocess.run(["bash", str(ROOT / "scripts/update-check.sh"), "--bootstrap"],
+                            cwd=kept, env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    (kept / ".git").mkdir()
+    (kept / "web" / ".git").mkdir(parents=True)
+    (kept / "web" / "AGENTS.md").write_text(service_rules)
+    (kept / ".agentic-workflows" / ".version").write_text("0.0.0\n")
+    (kept / "AGENTS.md").unlink()
+    for cwd in (kept, kept / "web"):
+        result = subprocess.run(["bash", str(kept / ".agentic-workflows/scripts/update-check.sh")],
+                                cwd=cwd, env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+        assert result.returncode == 0, (cwd, result.stdout + result.stderr)
+        result = subprocess.run(["bash", str(kept / ".agentic-workflows/scripts/generate-agents.sh")],
+                                cwd=cwd, env=env, capture_output=True, text=True)
+        assert result.returncode == 0, (cwd, result.stdout + result.stderr)
+        assert "## Workflow Rules" in (kept / "AGENTS.md").read_text(), cwd
+        assert (kept / "web" / "AGENTS.md").read_text() == service_rules, cwd
+        assert not (kept / "web" / ".agentic-workflows").exists(), cwd
+
+    # An installed repo inside a real workspace never wins over the workspace:
+    # e.g. a web/ polluted by the old behaviour (.agentic-workflows/ inside it).
+    workspace = fixture / "cached"
+    polluted = workspace / "web" / ".agentic-workflows"
+    polluted.mkdir()
+    (polluted / "scripts").mkdir()
+    shutil.copy2(ROOT / "scripts/generate-agents.sh", polluted / "scripts/generate-agents.sh")
+    for script in (workspace / ".agentic-workflows/scripts/generate-agents.sh",
+                   polluted / "scripts/generate-agents.sh"):
+        result = subprocess.run(["bash", str(script)], cwd=workspace / "web", env=env,
+                                capture_output=True, text=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert (workspace / "web" / "AGENTS.md").read_text() == service_rules, script
+    shutil.rmtree(polluted)
+
+# The source repo is a git checkout with agents/AGENTS.md.template; running the
+# generator there (to refresh its own AGENTS.md) keeps working.
+with tempfile.TemporaryDirectory() as temp_dir:
+    source = Path(temp_dir)
+    (source / ".git").mkdir()
+    shutil.copytree(ROOT / "agents", source / "agents")
+    (source / "scripts").mkdir()
+    shutil.copy2(ROOT / "scripts/generate-agents.sh", source / "scripts/generate-agents.sh")
+    shutil.copy2(ROOT / "VERSION", source / "VERSION")
+    (source / "AGENTS.md").write_text("old\n")
+    result = subprocess.run(["bash", "scripts/generate-agents.sh"], cwd=source,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "## Workflow Rules" in (source / "AGENTS.md").read_text()
 
 # Node is the service's existing runtime; use its native env parser, never source .env.
 RUN_ALL = (ROOT / "skills/onboard/references/run-all-template.sh").read_text()

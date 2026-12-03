@@ -24,20 +24,67 @@ err()     { printf "${RED}[err]${RESET}   %s\n" "$*" >&2; }
 header()  { printf "\n${BOLD}${CYAN}── %s ──${RESET}\n" "$*"; }
 
 # ── Find workspace root ─────────────────────────────────────────────────────
+# The workspace root is a plain folder (not a git repo) holding the service
+# repos (web/, api/, ...). Walk up from the current directory to the first
+# folder with a workspace marker (AGENTS.md, .workflow-state.json,
+# .agentic-workflows) that is not a git checkout. A service repo carries its
+# own AGENTS.md (frnd-web even commits a .workflow-state.json), and treating
+# it as the root overwrote that AGENTS.md with the generated one. Once a
+# service repo was passed, only an installed workspace (.agentic-workflows/)
+# counts: a hand-written AGENTS.md higher up is someone's own file.
+# A workspace kept in git (a mono-repo, or a root someone ran `git init` in)
+# is still the root when it is installed (.agentic-workflows/) and no
+# workspace sits above it; only a first bootstrap inside a repo is refused.
+# AW_WORKSPACE_ROOT names the root explicitly.
 find_workspace_root() {
-  local dir="$PWD"
+  if [[ -n "${AW_WORKSPACE_ROOT:-}" ]]; then
+    if (cd "$AW_WORKSPACE_ROOT" 2>/dev/null && pwd); then
+      return 0
+    fi
+    err "AW_WORKSPACE_ROOT=$AW_WORKSPACE_ROOT is not a directory." >&2
+    return 1
+  fi
+  local dir="$PWD" skipped="" installed_repo=""
   while [[ "$dir" != "/" ]]; do
-    if [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]] || [[ -d "$dir/.agentic-workflows" ]]; then
+    # This repo itself (agents/AGENTS.md.template) is a git checkout too.
+    if [[ -f "$dir/agents/AGENTS.md.template" ]] && [[ -z "$skipped" ]]; then
+      echo "$dir"
+      return 0
+    fi
+    if [[ -e "$dir/.git" ]] || [[ -e "$dir/.jj" ]]; then
+      # A repo (or a leftover jj workspace) that looks like a root is a
+      # service repo: keep walking.
+      if { [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]] || [[ -d "$dir/.agentic-workflows" ]]; }; then
+        skipped="${skipped:-$dir}"
+      fi
+      # The highest installed repo: the root if no workspace is found above.
+      [[ -d "$dir/.agentic-workflows" ]] && installed_repo="$dir"
+    elif [[ -d "$dir/.agentic-workflows" ]] || { [[ -z "$skipped" ]] && { [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]] || [[ -d "$dir/.agentic-workflows" ]]; }; }; then
       echo "$dir"
       return 0
     fi
     dir="$(dirname "$dir")"
   done
+  if [[ -n "$installed_repo" ]]; then
+    echo "$installed_repo"
+    return 0
+  fi
+  if [[ -n "$skipped" ]]; then
+    # Never install into a service repo, nor into a folder above it that is
+    # not a workspace.
+    err "$skipped is a git repository, not the workspace root (it has its own AGENTS.md)." >&2
+    err "Run from the workspace root: the plain folder that holds web/, api/, ..." >&2
+    err "No workspace yet? Bootstrap in a new empty folder and clone the repos into it." >&2
+    err "A workspace kept in git: set AW_WORKSPACE_ROOT to its path." >&2
+    return 1
+  fi
+  # Nothing found: the current directory (bootstrap scenario).
   echo "$PWD"
   return 0
 }
 
-WORKSPACE_ROOT="$(find_workspace_root)"
+WORKSPACE_ROOT="$(find_workspace_root)" || exit 1
+[[ -n "$WORKSPACE_ROOT" ]] || exit 1
 CACHE_DIR="$WORKSPACE_ROOT/.agentic-workflows"
 
 header "Generating AGENTS.md"
