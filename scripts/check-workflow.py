@@ -282,6 +282,72 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
         for name, content in preserved.items():
             assert (workspace / name).read_text() == content, name
 
+    # A service repo (web/, api/, ...) is a git checkout that carries its own
+    # AGENTS.md, and frnd-web even commits a .workflow-state.json. Run from in
+    # there, the scripts used to take it for the workspace root and overwrite
+    # the repo's AGENTS.md with the generated one. The root is the plain
+    # folder above; a service repo is skipped on the way up.
+    workspace = fixture / "cached"
+    web = workspace / "web"
+    (web / ".git").mkdir(parents=True)
+    (web / "src" / "app").mkdir(parents=True)
+    service_rules = "# frnd-web rules, maintained in the repo\n"
+    (web / "AGENTS.md").write_text(service_rules)
+    (web / ".workflow-state.json").write_text('{"active_feature":null,"features":{}}\n')
+    root_agents = workspace / "AGENTS.md"
+    for cwd in (web, web / "src" / "app"):
+        root_agents.write_text("stale\n")
+        result = subprocess.run(
+            ["bash", str(workspace / ".agentic-workflows/scripts/generate-agents.sh")],
+            cwd=cwd, capture_output=True, text=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "## Workflow Rules" in root_agents.read_text(), cwd
+        assert (web / "AGENTS.md").read_text() == service_rules, cwd
+    (cache / ".version").write_text("0.0.0\n")
+    result = subprocess.run(["bash", str(cache / "scripts/update-check.sh")], cwd=web,
+                            env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    ws_line = re.search(r"Workspace: (\S+)", re.sub(r"\x1b\[[0-9;]*m", "", result.stdout))
+    assert ws_line and Path(ws_line[1]).resolve() == workspace.resolve(), result.stdout
+    assert (web / "AGENTS.md").read_text() == service_rules
+    assert not (web / ".agentic-workflows").exists()
+    assert not (web / "CLAUDE.md").exists()
+
+    # A lone service repo (no workspace above it) is refused, not bootstrapped
+    # into: that is the overwrite this guards against.
+    lone = fixture / "lone-web"
+    (lone / ".git").mkdir(parents=True)
+    (lone / "AGENTS.md").write_text(service_rules)
+    for script in (ROOT / "scripts/update-check.sh", ROOT / "scripts/generate-agents.sh"):
+        args = ["--bootstrap"] if script.name == "update-check.sh" else []
+        result = subprocess.run(["bash", str(script), *args], cwd=lone,
+                                env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+        assert result.returncode != 0, script.name
+        assert "workspace root" in result.stdout + result.stderr, script.name
+        assert (lone / "AGENTS.md").read_text() == service_rules, script.name
+        assert not (lone / ".agentic-workflows").exists(), script.name
+    # AW_WORKSPACE_ROOT names the root explicitly (a workspace kept in git).
+    result = subprocess.run(["bash", str(ROOT / "scripts/update-check.sh"), "--bootstrap"],
+                            cwd=lone, env={**env, "OFFLINE": "0", "AW_WORKSPACE_ROOT": str(lone)},
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (lone / ".agentic-workflows").is_dir()
+
+# The source repo is a git checkout with agents/AGENTS.md.template; running the
+# generator there (to refresh its own AGENTS.md) keeps working.
+with tempfile.TemporaryDirectory() as temp_dir:
+    source = Path(temp_dir)
+    (source / ".git").mkdir()
+    shutil.copytree(ROOT / "agents", source / "agents")
+    (source / "scripts").mkdir()
+    shutil.copy2(ROOT / "scripts/generate-agents.sh", source / "scripts/generate-agents.sh")
+    shutil.copy2(ROOT / "VERSION", source / "VERSION")
+    (source / "AGENTS.md").write_text("old\n")
+    result = subprocess.run(["bash", "scripts/generate-agents.sh"], cwd=source,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "## Workflow Rules" in (source / "AGENTS.md").read_text()
+
 # Node is the service's existing runtime; use its native env parser, never source .env.
 RUN_ALL = (ROOT / "skills/onboard/references/run-all-template.sh").read_text()
 owned = set(re.search(r"^OWNED_PORTS=\(([^)]*)\)", RUN_ALL, re.M)[1].split())

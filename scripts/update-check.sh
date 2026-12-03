@@ -57,22 +57,43 @@ fi
 REPO_URL_BASE="https://raw.githubusercontent.com/alva-intelligence/agentic-workflows/$BRANCH"
 
 # ── Find workspace root ─────────────────────────────────────────────────────
-# Walk up from current directory looking for AGENTS.md or .workflow-state.json
+# The workspace root is a plain folder (not a git repo) holding the service
+# repos (web/, api/, ...). Walk up from the current directory to the first
+# folder with AGENTS.md or .workflow-state.json that is not a git checkout:
+# a service repo carries its own AGENTS.md (frnd-web even commits a
+# .workflow-state.json), and treating it as the root overwrote that AGENTS.md
+# with the generated one. AW_WORKSPACE_ROOT names the root explicitly, e.g.
+# for a workspace that is itself kept in git.
 find_workspace_root() {
-  local dir="$PWD"
+  if [[ -n "${AW_WORKSPACE_ROOT:-}" ]]; then
+    (cd "$AW_WORKSPACE_ROOT" && pwd)
+    return 0
+  fi
+  local dir="$PWD" skipped=""
   while [[ "$dir" != "/" ]]; do
     if [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]]; then
-      echo "$dir"
-      return 0
+      if [[ ! -e "$dir/.git" ]]; then
+        echo "$dir"
+        return 0
+      fi
+      # A git checkout that looks like a root: a service repo. Keep walking.
+      skipped="$dir"
     fi
     dir="$(dirname "$dir")"
   done
-  # If nothing found, use current directory (bootstrap scenario)
+  if [[ -n "$skipped" ]]; then
+    # Only service repos looked like a root: never install into one.
+    echo "Refusing to use $skipped as the workspace root: it is a git repository" >&2
+    echo "(a service repo has its own AGENTS.md). Run from the workspace root, the" >&2
+    echo "plain folder that holds web/, api/, ...; or set AW_WORKSPACE_ROOT." >&2
+    return 1
+  fi
+  # Nothing found: the current directory (bootstrap scenario).
   echo "$PWD"
   return 0
 }
 
-WORKSPACE_ROOT="$(find_workspace_root)"
+WORKSPACE_ROOT="$(find_workspace_root)" || exit 1
 CACHE_DIR="$WORKSPACE_ROOT/.agentic-workflows"
 VERSION_FILE="$CACHE_DIR/.version"
 BRANCH_FILE="$CACHE_DIR/.branch"
