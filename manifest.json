@@ -1,9 +1,9 @@
 {
-  "version": "4.2.2",
-  "updated": "2026-12-02",
+  "version": "4.2.3",
+  "updated": "2026-12-03",
   "files": {
     "VERSION": {
-      "sha256": "1467d465785bff74035e6f7cc652495a7a5f0c4e182e0d16c0db514beea967de",
+      "sha256": "eb1d4f74f49b26c3962477ded60a202b83893a2f0389125d0670e0ead7e97032",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -28,7 +28,7 @@
       "type": "fragment"
     },
     "agents/fragments/ui-design-system.md": {
-      "sha256": "04c2aac0aa452a1bc70258291a051329aaeb6d65df233f0566ac3511149bbc14",
+      "sha256": "6eb4083f66a23472ba5125dddeead9109397158428bfacbb3620016919f62e91",
       "install_to": ".agentic-workflows/fragments/ui-design-system.md",
       "type": "fragment"
     },
@@ -38,12 +38,12 @@
       "type": "template"
     },
     "scripts/update-check.sh": {
-      "sha256": "7e219ea6238eed4e5c1b050fb953eaa637896b4ad67a8fd0675899d13bf546b4",
+      "sha256": "726f673ea1070e698527eea9227866d68d3ad043279cab96de5593fc97bd385c",
       "install_to": ".agentic-workflows/scripts/update-check.sh",
       "type": "script"
     },
     "scripts/generate-agents.sh": {
-      "sha256": "5e602da60133c1a5a94fe1b528ddfef4332e04179fa888842607d6d04cd3909b",
+      "sha256": "57779ddd2cfcddf052688a68631beaf216b7827c8fa68b9700278721f38c01f9",
       "install_to": ".agentic-workflows/scripts/generate-agents.sh",
       "type": "script"
     },
@@ -88,7 +88,7 @@
       "type": "template"
     },
     "skills/setup-workspace/SKILL.md": {
-      "sha256": "3b31fddfcbb9512d25ef76e816ea3280a0d314db5048b18a67a3df937a3e1640",
+      "sha256": "0d2d9f78a7e1a9a1da6458c306fa28ea088178a0b9885a2f3e6a8eb046f24411",
       "install_to": ".agents/skills/setup-workspace/SKILL.md",
       "type": "skill"
     },
@@ -178,7 +178,7 @@
       "type": "reference"
     },
     "skills/workflow/references/session-checks.md": {
-      "sha256": "1ff52feab9c0e1645dba433d04128c86013dc72f351b7d502069cad400bd397a",
+      "sha256": "fab00b770e4ba210185d8d6622046164f57edd3c8b9e5456f7ca86f4a3138b90",
       "install_to": ".agents/skills/workflow/references/session-checks.md",
       "type": "reference"
     },
