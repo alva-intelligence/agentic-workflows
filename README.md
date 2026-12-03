@@ -58,7 +58,7 @@ curl -sL "https://raw.githubusercontent.com/alva-intelligence/agentic-workflows/
   -o /tmp/aw-update-check.sh && bash /tmp/aw-update-check.sh --bootstrap
 ```
 
-This downloads skills, fragments, templates, and workflow configs into `.agentic-workflows/`, `.agents/`, and generates `AGENTS.md`. The workspace directory stays a plain folder — NOT a git repo. The scripts find that folder by walking up from where they run and skip git checkouts, so a service repo's own `AGENTS.md` (`web/AGENTS.md`) is never overwritten; run from inside a repo with no workspace above it, they stop instead. A workspace that is itself a git repo sets `AW_WORKSPACE_ROOT=<path>`.
+This downloads skills, fragments, templates, and workflow configs into `.agentic-workflows/`, `.agents/`, and generates `AGENTS.md`. The workspace directory stays a plain folder — NOT a git repo. The scripts find that folder by walking up from where they run and skip git checkouts, so a service repo's own `AGENTS.md` (`web/AGENTS.md`) is never overwritten; run from inside a repo with no workspace above it, they stop instead of bootstrapping into it. A workspace that is itself a git repo keeps working once installed; `AW_WORKSPACE_ROOT=<path>` names the root explicitly when needed.
 
 ### Step 4: After bootstrap — start onboarding
 

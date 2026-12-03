@@ -74,7 +74,7 @@ bash .agentic-workflows/scripts/update-check.sh
 Run it from the workspace root or anywhere inside it: from a service repo (`web/`) it walks up to
 the workspace and never writes the repo's own `AGENTS.md`. If it stops with "is a git repository,
 not the workspace root", you are in a repo with no workspace above it: `cd` to the workspace root
-(or set `AW_WORKSPACE_ROOT` for a workspace kept in git).
+(or set `AW_WORKSPACE_ROOT=<path>`).
 
 If the script doesn't exist, bootstrap it from the workspace root:
 ```bash

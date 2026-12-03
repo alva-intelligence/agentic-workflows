@@ -284,7 +284,7 @@ Update files in `templates/`:
 ## Step 14: Generate Scripts
 
 1. **`scripts/generate-agents.sh`** — Adapt to assemble AGENTS.md from the user's fragments
-2. **`scripts/update-check.sh`** — Works as-is (generic) for a multi-repo workspace (a plain folder). For a **Mono-repo** or **Single service** layout, where the workspace is itself a git repo, it skips git checkouts when looking for the root: tell the user to `export AW_WORKSPACE_ROOT=<workspace path>` (shell profile or `.envrc`) so later runs find it.
+2. **`scripts/update-check.sh`** — Works as-is (generic) for a multi-repo workspace (a plain folder). For a **Mono-repo** or **Single service** layout, where the workspace is itself a git repo, run the first bootstrap from the workspace folder itself (or with `AW_WORKSPACE_ROOT=<workspace path>`): a first bootstrap inside a git repo is refused, but once `.agentic-workflows/` exists the repo is accepted as the root.
 
 ## Step 15: Run Generate & Verify
 
