@@ -233,6 +233,7 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
     env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "FAKE_REMOTE": str(remote)}
     env.pop("AW_BRANCH", None)
     env.pop("OFFLINE", None)
+    env.pop("AW_WORKSPACE_ROOT", None)
     notice = "Model catalog review pending (advisory)"
     for mode in ("fresh", "cached"):
         workspace = fixture / mode
@@ -288,6 +289,7 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
     # the repo's AGENTS.md with the generated one. The root is the plain
     # folder above; a service repo is skipped on the way up.
     workspace = fixture / "cached"
+    cache = workspace / ".agentic-workflows"
     web = workspace / "web"
     (web / ".git").mkdir(parents=True)
     (web / "src" / "app").mkdir(parents=True)
@@ -299,11 +301,12 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
         root_agents.write_text("stale\n")
         result = subprocess.run(
             ["bash", str(workspace / ".agentic-workflows/scripts/generate-agents.sh")],
-            cwd=cwd, capture_output=True, text=True)
+            cwd=cwd, env=env, capture_output=True, text=True)
         assert result.returncode == 0, result.stdout + result.stderr
         assert "## Workflow Rules" in root_agents.read_text(), cwd
         assert (web / "AGENTS.md").read_text() == service_rules, cwd
     (cache / ".version").write_text("0.0.0\n")
+    root_agents.unlink()
     result = subprocess.run(["bash", str(cache / "scripts/update-check.sh")], cwd=web,
                             env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -312,6 +315,16 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
     assert (web / "AGENTS.md").read_text() == service_rules
     assert not (web / ".agentic-workflows").exists()
     assert not (web / "CLAUDE.md").exists()
+    assert "## Workflow Rules" in root_agents.read_text(), "update-check regenerated the root"
+    # A worktree's .git is a file; it is a service repo all the same.
+    wt = workspace / "web-wt"
+    wt.mkdir()
+    (wt / ".git").write_text("gitdir: ../web/.git/worktrees/wt\n")
+    (wt / "AGENTS.md").write_text(service_rules)
+    result = subprocess.run(["bash", str(cache / "scripts/generate-agents.sh")], cwd=wt,
+                            env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (wt / "AGENTS.md").read_text() == service_rules
 
     # A lone service repo (no workspace above it) is refused, not bootstrapped
     # into: that is the overwrite this guards against.
@@ -326,6 +339,27 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
         assert "workspace root" in result.stdout + result.stderr, script.name
         assert (lone / "AGENTS.md").read_text() == service_rules, script.name
         assert not (lone / ".agentic-workflows").exists(), script.name
+    # Past a service repo, only an installed workspace (.agentic-workflows/)
+    # counts: a hand-written AGENTS.md higher up is someone's own file.
+    notes = fixture / "notes"
+    hand_written = "# my own notes, not generated\n"
+    (notes / "repo" / ".git").mkdir(parents=True)
+    (notes / "repo" / "AGENTS.md").write_text(service_rules)
+    (notes / "AGENTS.md").write_text(hand_written)
+    for script in (ROOT / "scripts/update-check.sh", ROOT / "scripts/generate-agents.sh"):
+        args = ["--bootstrap"] if script.name == "update-check.sh" else []
+        result = subprocess.run(["bash", str(script), *args], cwd=notes / "repo",
+                                env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+        assert result.returncode != 0, script.name
+        assert (notes / "AGENTS.md").read_text() == hand_written, script.name
+        assert not (notes / ".agentic-workflows").exists(), script.name
+    # An AW_WORKSPACE_ROOT that is not a directory stops; it never means "/".
+    for script in (ROOT / "scripts/update-check.sh", ROOT / "scripts/generate-agents.sh"):
+        result = subprocess.run(["bash", str(script)], cwd=fixture,
+                                env={**env, "OFFLINE": "0", "AW_WORKSPACE_ROOT": str(fixture / "missing")},
+                                capture_output=True, text=True)
+        assert result.returncode != 0, script.name
+        assert "AW_WORKSPACE_ROOT" in result.stdout + result.stderr, script.name
     # AW_WORKSPACE_ROOT names the root explicitly (a workspace kept in git).
     result = subprocess.run(["bash", str(ROOT / "scripts/update-check.sh"), "--bootstrap"],
                             cwd=lone, env={**env, "OFFLINE": "0", "AW_WORKSPACE_ROOT": str(lone)},

@@ -59,33 +59,43 @@ REPO_URL_BASE="https://raw.githubusercontent.com/alva-intelligence/agentic-workf
 # ── Find workspace root ─────────────────────────────────────────────────────
 # The workspace root is a plain folder (not a git repo) holding the service
 # repos (web/, api/, ...). Walk up from the current directory to the first
-# folder with AGENTS.md or .workflow-state.json that is not a git checkout:
-# a service repo carries its own AGENTS.md (frnd-web even commits a
-# .workflow-state.json), and treating it as the root overwrote that AGENTS.md
-# with the generated one. AW_WORKSPACE_ROOT names the root explicitly, e.g.
-# for a workspace that is itself kept in git.
+# folder with a workspace marker (AGENTS.md, .workflow-state.json,
+# .agentic-workflows) that is not a git checkout. A service repo carries its
+# own AGENTS.md (frnd-web even commits a .workflow-state.json), and treating
+# it as the root overwrote that AGENTS.md with the generated one. Once a
+# service repo was passed, only an installed workspace (.agentic-workflows/)
+# counts: a hand-written AGENTS.md higher up is someone's own file.
+# AW_WORKSPACE_ROOT names the root explicitly, e.g. for a workspace that is
+# itself kept in git.
 find_workspace_root() {
   if [[ -n "${AW_WORKSPACE_ROOT:-}" ]]; then
-    (cd "$AW_WORKSPACE_ROOT" && pwd)
-    return 0
+    if (cd "$AW_WORKSPACE_ROOT" 2>/dev/null && pwd); then
+      return 0
+    fi
+    err "AW_WORKSPACE_ROOT=$AW_WORKSPACE_ROOT is not a directory." >&2
+    return 1
   fi
   local dir="$PWD" skipped=""
   while [[ "$dir" != "/" ]]; do
-    if [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]]; then
-      if [[ ! -e "$dir/.git" ]]; then
-        echo "$dir"
-        return 0
+    if [[ -e "$dir/.git" ]] || [[ -e "$dir/.jj" ]]; then
+      # A repo (or a leftover jj workspace) that looks like a root is a
+      # service repo: keep walking.
+      if { [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]] || [[ -d "$dir/.agentic-workflows" ]]; }; then
+        skipped="${skipped:-$dir}"
       fi
-      # A git checkout that looks like a root: a service repo. Keep walking.
-      skipped="$dir"
+    elif [[ -d "$dir/.agentic-workflows" ]] || { [[ -z "$skipped" ]] && { [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]] || [[ -d "$dir/.agentic-workflows" ]]; }; }; then
+      echo "$dir"
+      return 0
     fi
     dir="$(dirname "$dir")"
   done
   if [[ -n "$skipped" ]]; then
-    # Only service repos looked like a root: never install into one.
-    echo "Refusing to use $skipped as the workspace root: it is a git repository" >&2
-    echo "(a service repo has its own AGENTS.md). Run from the workspace root, the" >&2
-    echo "plain folder that holds web/, api/, ...; or set AW_WORKSPACE_ROOT." >&2
+    # Never install into a service repo, nor into a folder above it that is
+    # not a workspace.
+    err "$skipped is a git repository, not the workspace root (it has its own AGENTS.md)." >&2
+    err "Run from the workspace root: the plain folder that holds web/, api/, ..." >&2
+    err "No workspace yet? Bootstrap in a new empty folder and clone the repos into it." >&2
+    err "A workspace kept in git: set AW_WORKSPACE_ROOT to its path." >&2
     return 1
   fi
   # Nothing found: the current directory (bootstrap scenario).
@@ -94,6 +104,7 @@ find_workspace_root() {
 }
 
 WORKSPACE_ROOT="$(find_workspace_root)" || exit 1
+[[ -n "$WORKSPACE_ROOT" ]] || exit 1
 CACHE_DIR="$WORKSPACE_ROOT/.agentic-workflows"
 VERSION_FILE="$CACHE_DIR/.version"
 BRANCH_FILE="$CACHE_DIR/.branch"
@@ -416,7 +427,8 @@ if [[ "$REGEN_REQUIRED" == true ]]; then
   header "Regenerating AGENTS.md"
   GENERATE_SCRIPT="$WORKSPACE_ROOT/.agentic-workflows/scripts/generate-agents.sh"
   if [[ -f "$GENERATE_SCRIPT" ]]; then
-    if bash "$GENERATE_SCRIPT"; then
+    # Same root as this run, whatever directory it was started from.
+    if AW_WORKSPACE_ROOT="$WORKSPACE_ROOT" bash "$GENERATE_SCRIPT"; then
       ok "AGENTS.md regenerated."
     else
       err "AGENTS.md generation failed (generate-agents.sh returned non-zero)."
