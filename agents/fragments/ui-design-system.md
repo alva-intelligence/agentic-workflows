@@ -21,5 +21,5 @@ it).
 
 > `web/AGENTS.md` is maintained in the frnd-web repo, not generated. `update-check.sh` and
 > `generate-agents.sh` write only the workspace root's `AGENTS.md`: run from inside `web/` (or any
-> service repo) they skip the git checkout and use the plain folder above it, and refuse to run when
-> there is none.
+> service repo) they skip the git checkout and use the installed workspace above it
+> (`.agentic-workflows/`), and stop when there is none.
