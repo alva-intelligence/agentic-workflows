@@ -367,6 +367,45 @@ path=${url#https://raw.githubusercontent.com/alva-intelligence/agentic-workflows
     assert result.returncode == 0, result.stdout + result.stderr
     assert (lone / ".agentic-workflows").is_dir()
 
+    # A workspace kept in git (setup-workspace mono-repo, or a root someone ran
+    # `git init` in) that is already installed keeps working with no env var:
+    # no error at any session start after this release.
+    kept = fixture / "kept-in-git"
+    kept.mkdir()
+    result = subprocess.run(["bash", str(ROOT / "scripts/update-check.sh"), "--bootstrap"],
+                            cwd=kept, env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    (kept / ".git").mkdir()
+    (kept / "web" / ".git").mkdir(parents=True)
+    (kept / "web" / "AGENTS.md").write_text(service_rules)
+    (kept / ".agentic-workflows" / ".version").write_text("0.0.0\n")
+    (kept / "AGENTS.md").unlink()
+    for cwd in (kept, kept / "web"):
+        result = subprocess.run(["bash", str(kept / ".agentic-workflows/scripts/update-check.sh")],
+                                cwd=cwd, env={**env, "OFFLINE": "0"}, capture_output=True, text=True)
+        assert result.returncode == 0, (cwd, result.stdout + result.stderr)
+        result = subprocess.run(["bash", str(kept / ".agentic-workflows/scripts/generate-agents.sh")],
+                                cwd=cwd, env=env, capture_output=True, text=True)
+        assert result.returncode == 0, (cwd, result.stdout + result.stderr)
+        assert "## Workflow Rules" in (kept / "AGENTS.md").read_text(), cwd
+        assert (kept / "web" / "AGENTS.md").read_text() == service_rules, cwd
+        assert not (kept / "web" / ".agentic-workflows").exists(), cwd
+
+    # An installed repo inside a real workspace never wins over the workspace:
+    # e.g. a web/ polluted by the old behaviour (.agentic-workflows/ inside it).
+    workspace = fixture / "cached"
+    polluted = workspace / "web" / ".agentic-workflows"
+    polluted.mkdir()
+    (polluted / "scripts").mkdir()
+    shutil.copy2(ROOT / "scripts/generate-agents.sh", polluted / "scripts/generate-agents.sh")
+    for script in (workspace / ".agentic-workflows/scripts/generate-agents.sh",
+                   polluted / "scripts/generate-agents.sh"):
+        result = subprocess.run(["bash", str(script)], cwd=workspace / "web", env=env,
+                                capture_output=True, text=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert (workspace / "web" / "AGENTS.md").read_text() == service_rules, script
+    shutil.rmtree(polluted)
+
 # The source repo is a git checkout with agents/AGENTS.md.template; running the
 # generator there (to refresh its own AGENTS.md) keeps working.
 with tempfile.TemporaryDirectory() as temp_dir:

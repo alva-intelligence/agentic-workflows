@@ -65,8 +65,10 @@ REPO_URL_BASE="https://raw.githubusercontent.com/alva-intelligence/agentic-workf
 # it as the root overwrote that AGENTS.md with the generated one. Once a
 # service repo was passed, only an installed workspace (.agentic-workflows/)
 # counts: a hand-written AGENTS.md higher up is someone's own file.
-# AW_WORKSPACE_ROOT names the root explicitly, e.g. for a workspace that is
-# itself kept in git.
+# A workspace kept in git (a mono-repo, or a root someone ran `git init` in)
+# is still the root when it is installed (.agentic-workflows/) and no
+# workspace sits above it; only a first bootstrap inside a repo is refused.
+# AW_WORKSPACE_ROOT names the root explicitly.
 find_workspace_root() {
   if [[ -n "${AW_WORKSPACE_ROOT:-}" ]]; then
     if (cd "$AW_WORKSPACE_ROOT" 2>/dev/null && pwd); then
@@ -75,7 +77,7 @@ find_workspace_root() {
     err "AW_WORKSPACE_ROOT=$AW_WORKSPACE_ROOT is not a directory." >&2
     return 1
   fi
-  local dir="$PWD" skipped=""
+  local dir="$PWD" skipped="" installed_repo=""
   while [[ "$dir" != "/" ]]; do
     if [[ -e "$dir/.git" ]] || [[ -e "$dir/.jj" ]]; then
       # A repo (or a leftover jj workspace) that looks like a root is a
@@ -83,12 +85,18 @@ find_workspace_root() {
       if { [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]] || [[ -d "$dir/.agentic-workflows" ]]; }; then
         skipped="${skipped:-$dir}"
       fi
+      # The highest installed repo: the root if no workspace is found above.
+      [[ -d "$dir/.agentic-workflows" ]] && installed_repo="$dir"
     elif [[ -d "$dir/.agentic-workflows" ]] || { [[ -z "$skipped" ]] && { [[ -f "$dir/AGENTS.md" ]] || [[ -f "$dir/.workflow-state.json" ]] || [[ -d "$dir/.agentic-workflows" ]]; }; }; then
       echo "$dir"
       return 0
     fi
     dir="$(dirname "$dir")"
   done
+  if [[ -n "$installed_repo" ]]; then
+    echo "$installed_repo"
+    return 0
+  fi
   if [[ -n "$skipped" ]]; then
     # Never install into a service repo, nor into a folder above it that is
     # not a workspace.
