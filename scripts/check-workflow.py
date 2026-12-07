@@ -202,6 +202,15 @@ with tempfile.TemporaryDirectory() as temp_dir:
     for needle in ("MUST", "`web/DESIGN.md`", "`frndos-ui`", "`bun run lint:ds`",
                    "`frndos-lint-ds-fix`", "`web/AGENTS.md`"):
         assert needle in ui_section, needle
+    # Design in Doop: the same section routes UI design work to the Doop
+    # skills in web/ (feature canvas, Proposals, the Doop: PR line) and says
+    # that only the Tracer agent writes a canvas's Current page.
+    doop = ui_section.find("### Design in Doop")
+    assert doop != -1, "the Design in Doop subsection is missing"
+    for needle in ("`doop-design-in-proposals`", "`create-feature-canvas`",
+                   "`doop-pr-link`", "`doop-canvas-rules`", "`Doop:`",
+                   "Proposals", "Current", "Tracer"):
+        assert needle in ui_section[doop:], needle
     # Fresh: no cached .version, still the distributed VERSION.
     (cache / ".version").unlink()
     (workspace / "AGENTS.md").unlink()
