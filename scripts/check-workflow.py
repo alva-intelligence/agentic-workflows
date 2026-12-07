@@ -207,8 +207,9 @@ with tempfile.TemporaryDirectory() as temp_dir:
     # that only the Tracer agent writes a canvas's Current page.
     doop = ui_section.find("### Design in Doop")
     assert doop != -1, "the Design in Doop subsection is missing"
-    for needle in ("`doop-design-in-proposals`", "`create-feature-canvas`",
-                   "`doop-pr-link`", "`doop-canvas-rules`", "`Doop:`",
+    for needle in ("never a gate", "`doop-design-in-proposals`",
+                   "`create-feature-canvas`", "`doop-pr-link`", "`doop-canvas-rules`",
+                   "`Doop:`", "`Doop: tidak ada`", "`belum ada di kode`",
                    "Proposals", "Current", "Tracer"):
         assert needle in ui_section[doop:], needle
     # Fresh: no cached .version, still the distributed VERSION.
