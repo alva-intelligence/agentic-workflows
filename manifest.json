@@ -1,9 +1,9 @@
 {
-  "version": "4.2.3",
-  "updated": "2026-12-03",
+  "version": "4.2.4",
+  "updated": "2026-12-07",
   "files": {
     "VERSION": {
-      "sha256": "eb1d4f74f49b26c3962477ded60a202b83893a2f0389125d0670e0ead7e97032",
+      "sha256": "74f517a082180668f5e05dbf4dc168d523e8bd557955754d2d88011d0a0362df",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -28,7 +28,7 @@
       "type": "fragment"
     },
     "agents/fragments/ui-design-system.md": {
-      "sha256": "6eb4083f66a23472ba5125dddeead9109397158428bfacbb3620016919f62e91",
+      "sha256": "e376734e7251da1c82c11c951d7ae22fb3750fd3c96a68f47ecc8df75188bfe9",
       "install_to": ".agentic-workflows/fragments/ui-design-system.md",
       "type": "fragment"
     },
