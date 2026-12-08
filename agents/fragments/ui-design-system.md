@@ -41,5 +41,6 @@ workflow, and designers review later. The skills live in `web/.agents/skills/` (
   frame, edit Library mains or someone else's frame, or edit, move or delete a section labelled
   `belum ada di kode`.
 
-Needs a parabot account in the frndOS workspace and the parabot MCP server in your agent; without it,
-the skills stop and tell you.
+Needs a parabot account in the frndOS workspace and the parabot MCP server in your agent. Not connected
+(or `get_profile` fails): load `connect-parabot`, which adds the server, signs in through the browser and
+verifies, then go back to the Doop skill.

@@ -369,6 +369,73 @@ Connect once (done during onboarding 1.4 / re-doable anytime):
 
 ---
 
+## parabot (Doop) MCP (Optional — UI design in Doop, workspace frndOS)
+
+**Remote server** — no npm package needed. Connects to `https://parabot.frndos.com/mcp`. The Doop skills in `web/.agents/skills/` need it. The `connect-parabot` skill walks through these steps, sign-in and verification included.
+
+Always name the server **`parabot`**: the Doop skills and the tool names (`mcp__parabot__…`) depend on it. Add it at **user level**, not to a project config, so it works in every workspace and nothing about it lands in a repository.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user parabot https://parabot.frndos.com/mcp
+```
+Then `/mcp` → `parabot` → approve in the browser.
+
+### pi
+
+With `pi-mcp-adapter` installed (`pi list` shows `npm:pi-mcp-adapter`), add under `mcpServers` in `~/.pi/agent/mcp-adapter.json`:
+```json
+"parabot": { "url": "https://parabot.frndos.com/mcp" }
+```
+Then `mcp({ action: "auth-start", server: "parabot" })` and approve in the browser.
+
+Without the adapter (pi's built-in MCP):
+```bash
+pi mcp add parabot --url https://parabot.frndos.com/mcp
+pi mcp login parabot
+```
+
+### Cursor (`~/.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "parabot": { "url": "https://parabot.frndos.com/mcp" }
+  }
+}
+```
+
+### OpenCode (`opencode.json`)
+
+```json
+{
+  "mcp": {
+    "parabot": {
+      "type": "remote",
+      "url": "https://parabot.frndos.com/mcp",
+      "enabled": true
+    }
+  }
+}
+```
+
+### Amp (`~/.config/amp/settings.json`)
+
+```json
+{
+  "amp.mcpServers": {
+    "parabot": { "url": "https://parabot.frndos.com/mcp" }
+  }
+}
+```
+
+**No API token needed** — each person signs in with their own parabot account through the browser (OAuth). Agent keys (`dpk_…`) are for servers and CI only; never put one in an MCP config. The account must be in the frndOS workspace (invite from a workspace owner).
+
+**Verify:** `get_profile` returns your own name, and `list_canvases` includes `frndUI v3 · Library`.
+
+---
+
 ## Figma MCP (Optional — design-to-code)
 
 **Remote server** — no npm package needed. Connects to `https://mcp.figma.com/mcp`.

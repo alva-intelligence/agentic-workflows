@@ -196,6 +196,11 @@
       "sha256": "bf76dea5e2bd78ad24d95c9088e87e8a500506d709153efab3c6a9bd40f9024d",
       "install_to": ".agents/skills/visual-testing/SKILL.md",
       "type": "skill"
+    },
+    "skills/connect-parabot/SKILL.md": {
+      "sha256": "fd0bca396981e19f0011bf70873ee02011e8ae3f214de8c25ad2ba6299473346",
+      "install_to": ".agents/skills/connect-parabot/SKILL.md",
+      "type": "skill"
     }
   }
 }
