@@ -1936,9 +1936,10 @@ connection without receiving or displaying credentials.
 
 **Sentry MCP** (if selected): use the same local-auth/confirmation flow; never request a token in chat.
 
-**parabot (Doop) MCP** (if selected): run the `connect-parabot` skill. It adds the server `parabot`
-at user level for the user's agent (Claude Code or pi; other tools in `references/mcp-configs.md`),
-has the user sign in through the browser, and verifies with `get_profile`. No token, no agent key.
+**parabot (Doop) MCP** (if selected): run the `connect-parabot` skill from the web repo
+(`web/.agents/skills/connect-parabot`; needs `web/` cloned). It adds the server `parabot` at user level
+for the user's agent (Claude Code or pi; other tools in `references/mcp-configs.md`), has the user sign
+in through the browser, and verifies with `get_profile`. No token, no agent key.
 
 **Never write placeholder tokens into runtime config files.** If credentials are not configured
 locally, leave the integration pending or explicitly skip it; do not invent a working connection.

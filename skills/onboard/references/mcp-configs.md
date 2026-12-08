@@ -371,7 +371,7 @@ Connect once (done during onboarding 1.4 / re-doable anytime):
 
 ## parabot (Doop) MCP (Optional — UI design in Doop, workspace frndOS)
 
-**Remote server** — no npm package needed. Connects to `https://parabot.frndos.com/mcp`. The Doop skills in `web/.agents/skills/` need it. The `connect-parabot` skill walks through these steps, sign-in and verification included.
+**Remote server** — no npm package needed. Connects to `https://parabot.frndos.com/mcp`. The Doop skills in `web/.agents/skills/` need it. The `connect-parabot` skill, in the same folder (`web/.agents/skills/connect-parabot`), walks through these steps, sign-in and verification included; it works whether the agent runs in `web/` or in a clone of frnd-web alone.
 
 Always name the server **`parabot`**: the Doop skills and the tool names (`mcp__parabot__…`) depend on it. Add it at **user level**, not to a project config, so it works in every workspace and nothing about it lands in a repository.
 
