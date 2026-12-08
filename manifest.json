@@ -1,9 +1,9 @@
 {
-  "version": "4.2.6",
+  "version": "4.2.7",
   "updated": "2026-12-08",
   "files": {
     "VERSION": {
-      "sha256": "cb78466e2e52cefb9b096ef555577db27b5271864355e8faea65666bca1597e9",
+      "sha256": "25ae3d2cc4d287e480d342f15b4150b845a8258e7951aec71193b9a750de5c83",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -118,7 +118,7 @@
       "type": "skill"
     },
     "skills/pr-feedback/SKILL.md": {
-      "sha256": "680f43a30ea7ce9d600bd809ae2098f1927eb4ae94fab843f4d8e79770b6f2c6",
+      "sha256": "74fbfa197db88718450bd9cabb859c85d362cde8d5cfcc1f8c49e5b57538157f",
       "install_to": ".agents/skills/pr-feedback/SKILL.md",
       "type": "skill"
     },
