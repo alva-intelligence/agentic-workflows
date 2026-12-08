@@ -1,9 +1,9 @@
 {
-  "version": "4.2.5",
+  "version": "4.2.6",
   "updated": "2026-12-08",
   "files": {
     "VERSION": {
-      "sha256": "af05c85adb0e255ae14fe4f678439f112437b0b618ce6fd619c8dba788377511",
+      "sha256": "cb78466e2e52cefb9b096ef555577db27b5271864355e8faea65666bca1597e9",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -28,12 +28,12 @@
       "type": "fragment"
     },
     "agents/fragments/ui-design-system.md": {
-      "sha256": "bbd33183d6e9261f4aa81db6183eec5d0ecbea0e3ec1d33bc243851ebf37afe5",
+      "sha256": "569149b060cc27126882400acdbb3d57ca440214e32938c4e48c60b634ca686c",
       "install_to": ".agentic-workflows/fragments/ui-design-system.md",
       "type": "fragment"
     },
     "agents/AGENTS.md.template": {
-      "sha256": "608d3244a9e404b38538e5c56be535700f4709f8fa3132b9f3c0891651bf71bb",
+      "sha256": "1818a1c9f669a9206ba920678b5d2f9d87a68e48ae5b58bbadc4011b77cf07ef",
       "install_to": ".agentic-workflows/AGENTS.md.template",
       "type": "template"
     },
@@ -93,7 +93,7 @@
       "type": "skill"
     },
     "skills/onboard/SKILL.md": {
-      "sha256": "b44accebbbb460d7d1ab18c69cd7e49de9da139786c1683000273dbfc8a04069",
+      "sha256": "5a609e417f36613276a86a05b21e2f6436d5e72b514bb9847d6b221f703a6b49",
       "install_to": ".agents/skills/onboard/SKILL.md",
       "type": "skill"
     },
@@ -133,7 +133,7 @@
       "type": "reference"
     },
     "skills/onboard/references/mcp-configs.md": {
-      "sha256": "376887c2341d390636750e9ba6555ae76935c234f7defb76fae0985b9c30d192",
+      "sha256": "ef2d092c19b442fa5745b7d06982341c298c2c795389ee8b479b0aa636c6a0f5",
       "install_to": ".agents/skills/onboard/references/mcp-configs.md",
       "type": "reference"
     },
