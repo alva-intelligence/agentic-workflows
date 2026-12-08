@@ -284,8 +284,9 @@ resolve the current catalog against actual capabilities in Step 3, not a hardcod
 
 - **Lark CLI (read-only)** — already asked in 1.4; covered there. Never an MCP; reads pasted Lark doc links only.
 - **Figma MCP** — Read designs from Figma, extract component specs.
+- **parabot (Doop) MCP** — Design screens in Doop feature canvases (workspace frndOS); the Doop skills in `web/` need it.
 
-Neither is required. Workflow works without them.
+None is required. Workflow works without them.
 
 ---
 
@@ -1934,6 +1935,10 @@ locally (https://www.figma.com/developers/api#access-tokens). Confirm setup and 
 connection without receiving or displaying credentials.
 
 **Sentry MCP** (if selected): use the same local-auth/confirmation flow; never request a token in chat.
+
+**parabot (Doop) MCP** (if selected): run the `connect-parabot` skill. It adds the server `parabot`
+at user level for the user's agent (Claude Code or pi; other tools in `references/mcp-configs.md`),
+has the user sign in through the browser, and verifies with `get_profile`. No token, no agent key.
 
 **Never write placeholder tokens into runtime config files.** If credentials are not configured
 locally, leave the integration pending or explicitly skip it; do not invent a working connection.
