@@ -27,8 +27,8 @@ What gets installed:
     Implementation is delegated to independent subagents when useful, with the
     right model and reasoning effort per task and optional parent-child or
     sibling messaging where the environment supports it.
-  - 10 skills (/onboard, /workflow, /workflow-update, /brainstorm, /prd,
-    /prd-split, /pr-feedback, /visual-testing, /connect-parabot, /setup-workspace)
+  - 9 skills (/onboard, /workflow, /workflow-update, /brainstorm, /prd,
+    /prd-split, /pr-feedback, /visual-testing, /setup-workspace)
   - A three-checkpoint workflow state machine: scope → automatic preparation →
     implementation → delivery. Bugs and improvements skip comprehensive PRDs.
   - Visual testing of UI work — the agent reproduces rendering claims itself.
@@ -370,7 +370,6 @@ Skills are slash commands you invoke directly. They're the entry points for each
 | `/prd-split` | Automatic preparation: create the feature branch locally + split the main PRD into per-service PRDs and tracks (feature path only). |
 | `/pr-feedback` | Address PR review feedback — full paginated thread inventory, classify each finding, fix or reply, resolve only addressed threads. |
 | `/visual-testing` | Visual validation of UI claims — what to click, what to check, screenshot evidence, strict resource discipline. |
-| `/connect-parabot` | Connect this agent (Claude Code or pi) to the parabot MCP for Doop: add `parabot`, browser sign-in, verify with `get_profile`. |
 | `/setup-workspace` | Interactive wizard to create a brand new agentic workspace for a different project using this framework as the base. |
 
 ### How auto-update works
@@ -413,7 +412,6 @@ agentic-workflows/
     prd-split/            # /prd-split — branch + service split preparation
     pr-feedback/          # /pr-feedback — address + resolve PR review threads
     visual-testing/       # /visual-testing — visual validation of UI work
-    connect-parabot/      # /connect-parabot — parabot (Doop) MCP for Claude Code and pi
     setup-workspace/      # /setup-workspace — wizard to create new agentic workspaces
   templates/
     prd/                  # PRD document templates
