@@ -223,6 +223,11 @@ Reply to PR-level comments too: `gh api "repos/$OWNER/$REPO/issues/$PR/comments"
 comments live under the issues endpoint). Re-read the thread after resolving to prove
 `isResolved: true`; a mutation response is not the same as the final inventory.
 
+A PR-level comment from `github-actions[bot]` with the marker `<!-- doop-line-reminder -->` (frnd-web
+"Doop line reminder") asks for one PR body line, not a reply: follow `doop-pr-link` in
+`web/.agents/skills/` to add `Doop: <section link>` or `Doop: tidak ada`; the workflow deletes the
+comment itself once the line is there.
+
 ### Step 5 — Bounded watch and merge gate
 
 Only enter this step when `delivery: auto_merge` was explicitly authorized for this task, and record
@@ -335,7 +340,7 @@ to one head; it is not a permission to merge "the PR" after further changes.
 - [ ] Replies used the reply endpoint; no reviewer comment was PATCHed.
 - [ ] Only addressed threads were resolved; all others remain open and are reported.
 - [ ] Every thread: `isResolved == true` only where addressed (GraphQL check).
-- [ ] PR-level comments answered.
+- [ ] PR-level comments answered (a `doop-line-reminder` comment: the `Doop:` body line added, not a reply).
 - [ ] Fixes verified locally (both guard directions, idempotent re-run). Evidence reproduced, not
       asserted.
 - [ ] `auto_merge`: required CI green on the latest head, expected review complete on the latest
