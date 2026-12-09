@@ -27,9 +27,11 @@ designs. Nobody waits for a designer: design first if you want to, ship the code
 workflow, and designers review later. The skills live in `web/.agents/skills/` (linked in
 `web/.claude/skills/`); read the skill, do not work from this summary.
 
-- **Designing a UI/UX change before or instead of coding:** load `doop-design-in-proposals`. It picks
-  the canvas from the route, notes a missing Current frame (and asks Tracer for it when it can)
-  without waiting, and designs in your own Proposals section from Library components.
+- **Designing a UI/UX change before or instead of coding:** load `doop-design-in-proposals`. Before it
+  writes anything, it asks you which feature canvas to use (up to 3 candidates from the route, the best
+  fit recommended, plus "create a new feature canvas"), then notes a missing Current frame (and asks
+  Tracer for it when it can) without waiting, and designs in your own Proposals section from Library
+  components.
   `doop-canvas-rules` holds the shared rules (route to canvas, names, labels, base version, what you
   may not touch, routes that are not designed in Doop).
 - **The route has no feature canvas:** `create-feature-canvas` builds one from the fixed template.
