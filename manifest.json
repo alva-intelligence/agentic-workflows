@@ -1,9 +1,9 @@
 {
-  "version": "4.4.0",
-  "updated": "2026-12-10",
+  "version": "4.4.1",
+  "updated": "2026-12-09",
   "files": {
     "VERSION": {
-      "sha256": "d4e4d4e812e1dafc4e760f5ee12c48ef76f8af41d27cbf3bf2ff065505b9cfe6",
+      "sha256": "3f0762a9e5531383c10a801cc8dcb2fe899b6a3aa6717591863b852a87aa252f",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
