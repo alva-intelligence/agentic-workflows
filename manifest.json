@@ -1,9 +1,9 @@
 {
-  "version": "4.2.7",
-  "updated": "2026-12-08",
+  "version": "4.3.0",
+  "updated": "2026-12-09",
   "files": {
     "VERSION": {
-      "sha256": "25ae3d2cc4d287e480d342f15b4150b845a8258e7951aec71193b9a750de5c83",
+      "sha256": "1e5302003691b6fdc7bddc0736eef7ce3adc870e97afdfcfb497dde2a78ed545",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -33,7 +33,7 @@
       "type": "fragment"
     },
     "agents/AGENTS.md.template": {
-      "sha256": "1818a1c9f669a9206ba920678b5d2f9d87a68e48ae5b58bbadc4011b77cf07ef",
+      "sha256": "c96c7169368ab322e8389bc2c0d76b9d8a6ba521b179d41830cc0bb7040ab884",
       "install_to": ".agentic-workflows/AGENTS.md.template",
       "type": "template"
     },
@@ -53,7 +53,7 @@
       "type": "workflow"
     },
     "workflow/gates.json": {
-      "sha256": "885a9433c20fa39202425f3401f98ac822bebf2480c79fad0ad1f2d976c39369",
+      "sha256": "d12253673c018e7a27a74f26a823c77c2cf958dfa46cf35287ddc19435047651",
       "install_to": ".agentic-workflows/workflow/gates.json",
       "type": "workflow"
     },
@@ -83,7 +83,7 @@
       "type": "template"
     },
     "templates/pr/feature-pr.template.md": {
-      "sha256": "8d9f4eb2533938f3285d7029934988cd96392ea781274062ca18a8a82746d9bf",
+      "sha256": "5ee19d3cee0739e49b5778bbc67f3c574ef0ad0d61742beddfb5b47d27cd7dd2",
       "install_to": ".agentic-workflows/templates/pr/feature-pr.template.md",
       "type": "template"
     },
@@ -193,7 +193,7 @@
       "type": "fragment"
     },
     "skills/visual-testing/SKILL.md": {
-      "sha256": "bf76dea5e2bd78ad24d95c9088e87e8a500506d709153efab3c6a9bd40f9024d",
+      "sha256": "bf1caf22d09540b72ea0b37a9a0ed8f85fb8d0bda46a9012de1a7ded742dc4df",
       "install_to": ".agents/skills/visual-testing/SKILL.md",
       "type": "skill"
     },
