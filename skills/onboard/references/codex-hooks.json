@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"__WS__/.agentic-workflows/scripts/session-gate.sh\" start"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"__WS__/.agentic-workflows/scripts/session-gate.sh\" tool"
+          }
+        ]
+      }
+    ]
+  }
+}
