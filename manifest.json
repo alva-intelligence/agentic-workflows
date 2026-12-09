@@ -196,6 +196,21 @@
       "sha256": "bf76dea5e2bd78ad24d95c9088e87e8a500506d709153efab3c6a9bd40f9024d",
       "install_to": ".agents/skills/visual-testing/SKILL.md",
       "type": "skill"
+    },
+    "skills/promote-to-prod/SKILL.md": {
+      "sha256": "1b3ce64cb217bb035397201705a842fc80241cee8be93fdeae675c25b59d4700",
+      "install_to": ".agents/skills/promote-to-prod/SKILL.md",
+      "type": "skill"
+    },
+    "skills/promote-to-prod/references/deployment-runbook.md": {
+      "sha256": "b5dac87ca29c703d699a82f94e3470ac025e71ad33a20eb82f6a58f9c5c95437",
+      "install_to": ".agents/skills/promote-to-prod/references/deployment-runbook.md",
+      "type": "reference"
+    },
+    "scripts/pr-media-upload.sh": {
+      "sha256": "3a53c2aab50f1020a100b0c623aa9248c89b9f632956b1ff1ee045911b3d420e",
+      "install_to": ".agentic-workflows/scripts/pr-media-upload.sh",
+      "type": "script"
     }
   }
 }

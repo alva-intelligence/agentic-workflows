@@ -1,0 +1,28 @@
+name: PR visual proof
+
+# Fails when a PR body lacks before/after images and a demo, unless it declares
+# "No visual change: <reason>" or carries the `no-visual-proof` label.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  visual-proof:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Require visual proof in PR body
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          if [[ ",$LABELS," == *",no-visual-proof,"* ]]; then echo "Waived by label."; exit 0; fi
+          if grep -Eiq '^\W*no visual change:[[:space:]]*[^[:space:]<{]' <<<"$BODY"; then echo "No-visual-change declared."; exit 0; fi
+          imgs=$(grep -Eio '(!\[[^]]*\]\([^)]+\)|<img [^>]*src="[^"]+"|user-attachments/[^ )"]+)' <<<"$BODY" | wc -l)
+          gifs=$(grep -Eio '\.(gif|mp4|mov|webm)(\?[^ )"]*)?|user-attachments/assets' <<<"$BODY" | wc -l)
+          echo "images/links: $imgs, demo candidates: $gifs"
+          if [ "$imgs" -lt 3 ] || [ "$gifs" -lt 1 ]; then
+            echo "::error::PR body needs Before + After images and a demo GIF/video (3+ media), or 'No visual change: <reason>', or the no-visual-proof label. See the Visual Proof section of the PR template."
+            exit 1
+          fi

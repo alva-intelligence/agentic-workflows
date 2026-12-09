@@ -151,3 +151,20 @@ native app, and claiming it is a false pass. Verify the real app:
 - Remote daemons bill until stopped — closing the tab is not stopping the daemon.
 - **Native desktop:** a browser check cannot prove a SwiftUI window; use native screenshots,
   accessibility inspection, and app logs, or report unverified.
+
+## PR visual proof (required before opening a PR)
+
+If the change is user-visible, the PR body carries proof, not narration. Capturing it for a PR is
+an explicit request for evidence, so the "no recordings" default does not apply to the demo clip.
+
+1. **Before:** screenshot the base branch (or staging) at the affected screen.
+2. **After:** screenshot the same screen/viewport on the feature branch.
+3. **Demo:** a short GIF (aim for under 10 MB, ~5-15 s) of the change being used.
+   Record, then `ffmpeg -i demo.mp4 -vf "fps=10,scale=800:-1" demo.gif`.
+4. **Host:** run `.agentic-workflows/scripts/pr-media-upload.sh <slug> <files...>` (it does the following and prints the markdown), i.e. commit the files to the `pr-media` branch under `<slug>/NN-name.ext` (via a separate
+   worktree, never your feature branch) and link
+   `https://github.com/<org>/<repo>/blob/pr-media/<slug>/NN-name.ext?raw=true`.
+5. **Fill** the `### Visual Proof` section of the PR template. Backend-only PRs write
+   `No visual change: <reason>` instead.
+6. **Check before `gh pr create`:** the body has two images and one demo, every URL resolves, and
+   the shots show the change (not a login page or error). Do not open the PR otherwise.

@@ -32,6 +32,7 @@
         "open_pr": "Open the PR(s) and stop. Address feedback only on a separate explicit user request; then use pr_review. Merging remains a human action.",
         "auto_merge": "Explicit per-task opt-in to open, monitor, fix, and merge under the fail-closed auto_merge_policy. A separate live_merge_approved is still required for data-pipeline."
       },
+      "visual_proof": "Before opening any PR that changes user-visible behavior, the PR body must include before and after images (base vs. branch) and a short demo GIF/clip captured per skills/visual-testing, hosted on the pr-media branch. Backend-only PRs state `No visual change: <reason>`. Missing proof blocks `gh pr create`.",
       "fail_closed": "delivery null (or absent) means no PR may be opened, no merge may happen, and nothing may be published. Verified explicit persisted consent for the same task may survive resume; never infer it from reconstructed artifacts or copy it from another task. A new task, scope, or target invalidates prior merge consent.",
       "live_estate": "data-pipeline development and main are both live Prefect estates. delivery=auto_merge alone is insufficient: live_merge_approved must be true for this task. Production promotion remains separate human work and is never performed by this workflow."
     }

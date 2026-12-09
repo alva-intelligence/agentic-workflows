@@ -33,6 +33,18 @@ _Recorded by the orchestrator via the `security-reviewer` skill during `pr_submi
 
 {{SECURITY_AUDIT_SUMMARY}}
 
+### Visual Proof
+
+_Required when the PR changes anything a user can see (UI, copy, layout, CLI output, native app). Capture with the `visual-testing` skill; host media on the `pr-media` branch (`pr-media/<slug>/NN-name.jpg?raw=true`). Backend-only: replace the table with `No visual change: <reason>`._
+
+| Before (base branch) | After (this branch) |
+|---|---|
+| {{BEFORE_IMAGE}} | {{AFTER_IMAGE}} |
+
+**Demo** (short GIF/clip of the change in use, under ~10 MB):
+
+{{DEMO_GIF}}
+
 ### Testing / Verification
 
 {{TESTING_NOTES}}  <!-- Exact checks, observed results, manual steps, and unverified behavior. -->
@@ -55,6 +67,7 @@ _Recorded by the orchestrator via the `security-reviewer` skill during `pr_submi
 - [ ] Delivery choice explicitly authorized for this task (same-task consent may survive resume; no other-task/global consent)
 - [ ] If `auto_merge`: latest-head merge evidence recorded; every paginated thread addressed; branch protections not bypassed
 - [ ] If `data-pipeline` touched: separate task-specific live-estate approval recorded; production promotion left to a human
+- [ ] Visual proof attached (before, after, demo) or `No visual change` reason given
 - [ ] Manual verification steps pass
 - [ ] Relevant automated checks pass; verification evidence and any untested behavior recorded
 - [ ] No `.env` or secrets committed
