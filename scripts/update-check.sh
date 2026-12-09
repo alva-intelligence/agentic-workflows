@@ -25,15 +25,18 @@ header()  { printf "\n${BOLD}${CYAN}── %s ──${RESET}\n" "$*"; }
 # ── Constants ────────────────────────────────────────────────────────────────
 CURL_TIMEOUT=5
 BOOTSTRAP=false
+CHECK_ONLY=false
 BRANCH_OVERRIDE=""
 
 # ── Parse flags ──────────────────────────────────────────────────────────────
 for arg in "$@"; do
   case "$arg" in
     --bootstrap) BOOTSTRAP=true ;;
+    --check-only) CHECK_ONLY=true ;;
     --branch=*) BRANCH_OVERRIDE="${arg#--branch=}" ;;
     --help|-h)
-      echo "Usage: bash update-check.sh [--bootstrap] [--branch=<branch>]"
+      echo "Usage: bash update-check.sh [--bootstrap] [--check-only] [--branch=<branch>]"
+      echo "  --check-only       Silent. Fetch remote VERSION only, write .agentic-workflows/.update-status"
       echo "  --bootstrap        First-time setup: download all files"
       echo "  --branch=<branch>  Use a specific branch (default: main, or AW_BRANCH env var)"
       exit 0
@@ -124,6 +127,25 @@ if [[ -z "$BRANCH_OVERRIDE" ]] && [[ -z "${AW_BRANCH:-}" ]] && [[ -f "$BRANCH_FI
   REPO_URL_BASE="https://raw.githubusercontent.com/alva-intelligence/agentic-workflows/$BRANCH"
 fi
 
+STATUS_FILE="$CACHE_DIR/.update-status"
+
+write_status() { # $1 = remote version. line1 text, line2 epoch (read by session-gate.sh without forks)
+  local local_v="" tmp="$STATUS_FILE.$$" msg
+  [[ -f "$VERSION_FILE" ]] && local_v=$(tr -d '[:space:]' < "$VERSION_FILE")
+  if [[ -n "$local_v" && "$local_v" == "$1" ]]; then msg="current v$1"
+  else msg="update available: v${local_v:-none} → v$1"; fi
+  printf '%s\n%s\n' "$msg" "$(date +%s)" > "$tmp"
+  mv "$tmp" "$STATUS_FILE"
+}
+
+if [[ "$CHECK_ONLY" == true ]]; then
+  mkdir -p "$CACHE_DIR"
+  rv=$(curl -fsSL --connect-timeout 2 --max-time 2 "$REPO_URL_BASE/VERSION" 2>/dev/null | tr -d '[:space:]') || rv=""
+  if [[ "$rv" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then write_status "$rv"
+  else printf 'unknown (offline)\n%s\n' "$(date +%s)" > "$STATUS_FILE"; fi
+  exit 0
+fi
+
 header "agentic-workflows update check"
 info "Workspace: $WORKSPACE_ROOT"
 info "Cache dir: $CACHE_DIR"
@@ -174,6 +196,17 @@ fetch_remote() {
 
 header "Checking for updates"
 
+if [[ "$BOOTSTRAP" == false && -f "$VERSION_FILE" ]]; then
+  quick=$(curl -fsSL --connect-timeout 2 --max-time 2 "$REPO_URL_BASE/VERSION" 2>/dev/null | tr -d '[:space:]') || quick=""
+  if [[ -n "$quick" && "$quick" == "$(tr -d '[:space:]' < "$VERSION_FILE")" ]]; then
+    write_status "$quick"
+    [[ -f "$SCRIPTS_DIR/install-hooks.sh" ]] && AW_WORKSPACE_ROOT="$WORKSPACE_ROOT" bash "$SCRIPTS_DIR/install-hooks.sh" >/dev/null 2>&1
+    ok "Already up-to-date (v$quick)."
+    catalog_review_notice
+    exit 0
+  fi
+fi
+
 REMOTE_MANIFEST=""
 if ! REMOTE_MANIFEST=$(fetch_remote "$REPO_URL_BASE/manifest.json"); then
   warn "Could not reach remote (offline or timeout). Skipping update check."
@@ -202,6 +235,7 @@ if [[ -z "$REMOTE_VERSION" ]]; then
 fi
 
 info "Remote version: $REMOTE_VERSION"
+write_status "$REMOTE_VERSION"
 
 # ── Read local version ───────────────────────────────────────────────────────
 LOCAL_VERSION=""
@@ -539,6 +573,7 @@ printf '%s\n' "$REMOTE_MANIFEST" > "$LOCAL_MANIFEST"
 
 if [[ "$REGEN_OK" == true ]] && [[ $FAILED_COUNT -eq 0 ]]; then
   echo "$REMOTE_VERSION" > "$VERSION_FILE"
+  write_status "$REMOTE_VERSION"
 else
   warn "Not bumping .version (regen_ok=$REGEN_OK, failed_downloads=$FAILED_COUNT) — will retry next session."
 fi
@@ -561,6 +596,11 @@ fi
 if [[ $FAILED_COUNT -gt 0 ]]; then
   warn "Failed: $FAILED_COUNT file(s)"
 fi
+header "Installing session-gate hooks"
+if [[ -f "$SCRIPTS_DIR/install-hooks.sh" ]]; then
+  AW_WORKSPACE_ROOT="$WORKSPACE_ROOT" bash "$SCRIPTS_DIR/install-hooks.sh" && ok "Session-gate hooks installed (Codex users: trust them once in /hooks)." || warn "install-hooks.sh failed; see skills/onboard/SKILL.md Step 9."
+fi
+
 echo ""
 ok "Done."
 

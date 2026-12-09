@@ -1,9 +1,9 @@
 {
-  "version": "4.3.0",
-  "updated": "2026-12-09",
+  "version": "4.4.0",
+  "updated": "2026-12-10",
   "files": {
     "VERSION": {
-      "sha256": "1e5302003691b6fdc7bddc0736eef7ce3adc870e97afdfcfb497dde2a78ed545",
+      "sha256": "d4e4d4e812e1dafc4e760f5ee12c48ef76f8af41d27cbf3bf2ff065505b9cfe6",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -13,7 +13,7 @@
       "type": "fragment"
     },
     "agents/fragments/session-protocol.core.md": {
-      "sha256": "0d6a9c3f1952654bcdc94a6e7547dee57564c7df7784a101d6a5a623ce0956ff",
+      "sha256": "3ae26b1cd05367a1e7e242d9f537b6be7b97f51475ba7a0af21c21ea3d52bdd3",
       "install_to": ".agentic-workflows/fragments/session-protocol.core.md",
       "type": "fragment"
     },
@@ -38,7 +38,7 @@
       "type": "template"
     },
     "scripts/update-check.sh": {
-      "sha256": "726f673ea1070e698527eea9227866d68d3ad043279cab96de5593fc97bd385c",
+      "sha256": "9c2c9baacb227328552e307ee811856465dc9447d7e67aeac650b38b3f719e42",
       "install_to": ".agentic-workflows/scripts/update-check.sh",
       "type": "script"
     },
@@ -93,7 +93,7 @@
       "type": "skill"
     },
     "skills/onboard/SKILL.md": {
-      "sha256": "5a609e417f36613276a86a05b21e2f6436d5e72b514bb9847d6b221f703a6b49",
+      "sha256": "1faf2e5159fea15df3f205239d82305bfd2f8687b6ba5e316080a17087a03b1b",
       "install_to": ".agents/skills/onboard/SKILL.md",
       "type": "skill"
     },
@@ -143,7 +143,7 @@
       "type": "reference"
     },
     "skills/onboard/references/claude-settings.json": {
-      "sha256": "04d2d23a535c811cd802967b5abeb1684bc876b9f6c5f93629258623ed9915c1",
+      "sha256": "7d05c9b60d54db817ab81d4d961a43e373ae0c8eff5281c4a747b4bbc1bc9285",
       "install_to": ".agents/skills/onboard/references/claude-settings.json",
       "type": "reference"
     },
@@ -210,6 +210,31 @@
     "scripts/pr-media-upload.sh": {
       "sha256": "3a53c2aab50f1020a100b0c623aa9248c89b9f632956b1ff1ee045911b3d420e",
       "install_to": ".agentic-workflows/scripts/pr-media-upload.sh",
+      "type": "script"
+    },
+    "scripts/session-gate.sh": {
+      "sha256": "3211525add38d996168778d37c6b182ebf6aa52d43a9b9dc4c363083644470d7",
+      "install_to": ".agentic-workflows/scripts/session-gate.sh",
+      "type": "script"
+    },
+    "skills/onboard/references/pi-session-gate.ts": {
+      "sha256": "543cad4b635d7290fa4ea2e5093edd0ba2048783ea23b3e654c3e09a309994ff",
+      "install_to": ".agents/skills/onboard/references/pi-session-gate.ts",
+      "type": "reference"
+    },
+    "skills/onboard/references/codex-hooks.json": {
+      "sha256": "29651700e7913ed68a3d60f9589b9c65ba013358383c7fe2fa7ba770a05f02f3",
+      "install_to": ".agents/skills/onboard/references/codex-hooks.json",
+      "type": "reference"
+    },
+    "scripts/install-hooks.sh": {
+      "sha256": "4f16c0aee23162927c168a67b0f118aa867af6dd99c999b4d3fbd681dc9c7e8e",
+      "install_to": ".agentic-workflows/scripts/install-hooks.sh",
+      "type": "script"
+    },
+    "scripts/git-gate.sh": {
+      "sha256": "736150a27ee8532d18cd9e29cd3a093bd5f0e4a4d0179d30f8f7f04079f0df2a",
+      "install_to": ".agentic-workflows/scripts/git-gate.sh",
       "type": "script"
     }
   }

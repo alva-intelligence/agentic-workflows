@@ -38,7 +38,10 @@ When the user's request needs their capabilities:
 
 ### Step 1: Check for instruction updates + sync
 
-Run the update-check script and sync the current branch. Detailed procedure (including dependency
+Read the gate's `update-status` line (injected by the session hook from
+`.agentic-workflows/.update-status`, refreshed in the background, no network wait). Run the
+update-check script only when it says `update available` or `unknown`; `current` means skip it.
+Always sync the current branch. Detailed procedure (including dependency
 bootstraps and conflict handling): `skills/workflow/references/session-checks.md` →
 "Update check + sync". After updating, review `.agentic-workflows/workflow/model-catalog.json`
 using the model-catalog procedure in the workflow rules. Review on first use or a changed catalog

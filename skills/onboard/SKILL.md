@@ -1624,6 +1624,23 @@ cp .agents/skills/onboard/references/claude-settings.json .claude/settings.json
 
 > **Auto-mode coverage:** the base template ships with `permissions.allow` covering every non-merge command the workflow needs (git, gh, jq, scoped Edit/Write to `docs/` + state files), a `permissions.deny` blocklist for destructive commands (including raw API merge mutations), and `autoMode` hints that mark Lark docs as a read-only source. A PR merge is deliberately not allow-listed: `gh pr merge` must pass the user confirmation gate, and only after explicit per-task `auto_merge` plus the review/CI/thread conditions — `data-pipeline` additionally needs live-estate approval. Everything else runs hands-off under Claude Code's auto mode (`https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode`) without sandbox prompts breaking sub-agents. Users who want to TIGHTEN beyond the defaults should edit `.claude/settings.json` after install; users who want personal additions should put them in `.claude/settings.local.json` (gitignored).
 
+> **Auto-install:** `update-check.sh` runs `.agentic-workflows/scripts/install-hooks.sh` after every sync. It merges the gate hooks into `.claude/settings.json` and `.codex/hooks.json` (user hooks and permissions are kept), copies the pi extension, and installs a git `pre-commit` (blocks direct commits to develop/development/main; bypass `AW_GATE_SKIP=1`) in each service repo without a `core.hooksPath`. The manual steps below are the fallback.
+
+> **Session gate (hard enforcement).** The template's `hooks` run `.agentic-workflows/scripts/session-gate.sh`: `SessionStart` (startup/resume/clear/compact) injects workflow state and a nonce and re-arms the gate; `PreToolUse` blocks Edit/Write/mutating Bash until the agent finishes the Session Start Protocol and runs `session-gate.sh ack <nonce>`. Scoped to this workspace only (no-op outside a dir containing `.agentic-workflows/VERSION`). Project config only — never copy these hooks to `~/.claude`. Do not remove the `hooks` block when customising settings.
+
+**pi:** If user selected pi, install the same gate as a project-local extension:
+```bash
+mkdir -p .pi/extensions
+cp .agents/skills/onboard/references/pi-session-gate.ts .pi/extensions/frndos-session-gate.ts
+```
+
+**Codex:** If user selected Codex, install the same gate as project hooks, then have the user trust them once (Codex refuses untrusted hooks and silently skips them; without trust the gate does NOT run):
+```bash
+mkdir -p .codex
+sed "s#__WS__#$PWD#g" .agents/skills/onboard/references/codex-hooks.json > .codex/hooks.json
+```
+Tell the user to run `codex`, open `/hooks`, review and trust the two `session-gate.sh` hooks, and trust the project.
+
 **Cursor:** If user selected Cursor, ensure the skills symlink exists:
 ```bash
 mkdir -p .cursor
