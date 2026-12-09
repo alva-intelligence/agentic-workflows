@@ -210,7 +210,8 @@ with tempfile.TemporaryDirectory() as temp_dir:
     for needle in ("never a gate", "`doop-design-in-proposals`",
                    "`create-feature-canvas`", "`doop-pr-link`", "`doop-canvas-rules`",
                    "`Doop:`", "`Doop: tidak ada`", "`belum ada di kode`",
-                   "Proposals", "Current", "Tracer"):
+                   "Proposals", "Current", "Tracer",
+                   "asks you which feature canvas"):
         assert needle in ui_section[doop:], needle
     # Fresh: no cached .version, still the distributed VERSION.
     (cache / ".version").unlink()
