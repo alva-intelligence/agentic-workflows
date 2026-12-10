@@ -69,7 +69,7 @@ start)
   echo "and then run exactly:  bash \"$root/.agentic-workflows/scripts/session-gate.sh\" ack $nonce"
   echo "Gate re-arms after every compaction, resume and clear."
   update_line
-  echo "If update-status says 'update available' or 'unknown': run bash \"$root/.agentic-workflows/scripts/update-check.sh\" before ack. If 'current': skip Step 1 (no network)."
+  echo "If update-status says 'update available' or 'unknown': RUN it yourself, do not ask the user: bash \"$root/.agentic-workflows/scripts/update-check.sh\" (then sync branches per Step 1) before ack. If 'current': skip Step 1 (no network)."
   state="$root/.workflow-state.json"
   if [ -f "$state" ]; then
     echo "-- workflow state --"

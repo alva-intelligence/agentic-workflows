@@ -8,11 +8,13 @@ ref="$ws/.agents/skills/onboard/references"
 chmod +x "$ws"/.agentic-workflows/scripts/*.sh 2>/dev/null
 command -v jq >/dev/null || { echo "install-hooks: jq missing, Claude/Codex hooks NOT installed" >&2; rc=1; }
 rc=${rc:-0}
+new=0
 
 merge() { # $1 = target json, $2 = template json (already path-resolved). Keeps user hooks; replaces only our own.
   local f="$1" real tmp
   [ -f "$f" ] || echo '{}' > "$f"
   real="$(readlink "$f" 2>/dev/null || true)"; [ -n "$real" ] && case "$real" in /*) f="$real";; *) f="$(dirname "$f")/$real";; esac
+  grep -q "session-gate.sh" "$f" 2>/dev/null || new=1
   tmp="$(mktemp)"
   if jq -e --slurpfile t "$2" '
       def clean: map(.hooks |= map(select((.command // "")|contains("session-gate.sh")|not))) | map(select((.hooks|length) > 0));
@@ -34,7 +36,10 @@ if command -v jq >/dev/null; then
   fi
 fi
 
-[ -f "$ref/pi-session-gate.ts" ] && { mkdir -p "$ws/.pi/extensions"; cp "$ref/pi-session-gate.ts" "$ws/.pi/extensions/frndos-session-gate.ts"; }
+if [ -f "$ref/pi-session-gate.ts" ]; then
+  mkdir -p "$ws/.pi/extensions"
+  cmp -s "$ref/pi-session-gate.ts" "$ws/.pi/extensions/frndos-session-gate.ts" || { cp "$ref/pi-session-gate.ts" "$ws/.pi/extensions/frndos-session-gate.ts"; new=1; }
+fi
 
 # Git backstop for hookless harnesses: per service repo (.git dir or worktree file), only when no hooksPath is set
 for d in "$ws"/*/; do
@@ -47,4 +52,5 @@ for d in "$ws"/*/; do
     printf '#!/usr/bin/env bash\n# frndos-session-gate\nexec bash "%s/.agentic-workflows/scripts/git-gate.sh"\n' "$ws" > "$hk"; chmod +x "$hk"
   fi
 done
+[ "$new" = 1 ] && echo "install-hooks: session-gate hooks installed/updated. RESTART open sessions (pi, Claude Code, Codex) to load them; Codex users: trust them once in /hooks."
 exit $rc

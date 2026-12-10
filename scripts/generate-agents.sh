@@ -207,6 +207,13 @@ if command -v wc &>/dev/null; then
   info "Output size: $LINE_COUNT lines, $BYTE_COUNT bytes"
 fi
 
+# Old updaters (pre-4.4) never call install-hooks.sh but always run this script after a sync, so the
+# session-gate hooks get installed on the FIRST update instead of the second.
+HOOKS_INSTALLER="$WORKSPACE_ROOT/.agentic-workflows/scripts/install-hooks.sh"
+if [[ -f "$HOOKS_INSTALLER" ]]; then
+  AW_WORKSPACE_ROOT="$WORKSPACE_ROOT" bash "$HOOKS_INSTALLER" || warn "install-hooks.sh reported a problem; see skills/onboard/SKILL.md Step 9."
+fi
+
 echo ""
 ok "Done."
 info "Read regenerated AGENTS.md before continuing, including any pending model-catalog review."

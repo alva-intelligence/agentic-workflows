@@ -1,9 +1,9 @@
 {
-  "version": "4.4.2",
+  "version": "4.4.3",
   "updated": "2026-12-10",
   "files": {
     "VERSION": {
-      "sha256": "03c954b0c9010fdec5d96ab7674612550ea115c737502d4b39feb8663a9e86f6",
+      "sha256": "2c3e997bdb234d5b36999858897763b30d13b32e7ee5747e05d4bfe2ab6cc2b5",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -43,7 +43,7 @@
       "type": "script"
     },
     "scripts/generate-agents.sh": {
-      "sha256": "57779ddd2cfcddf052688a68631beaf216b7827c8fa68b9700278721f38c01f9",
+      "sha256": "ae31730e87fb7c5e1e2333eee7218c04fb170097c0909edde1f67eb27b368e87",
       "install_to": ".agentic-workflows/scripts/generate-agents.sh",
       "type": "script"
     },
@@ -213,7 +213,7 @@
       "type": "script"
     },
     "scripts/session-gate.sh": {
-      "sha256": "3211525add38d996168778d37c6b182ebf6aa52d43a9b9dc4c363083644470d7",
+      "sha256": "75343d3e647b5c94f70803b73dad379c878e04adae9276ab3217c45ea8f1aecb",
       "install_to": ".agentic-workflows/scripts/session-gate.sh",
       "type": "script"
     },
@@ -228,7 +228,7 @@
       "type": "reference"
     },
     "scripts/install-hooks.sh": {
-      "sha256": "4f16c0aee23162927c168a67b0f118aa867af6dd99c999b4d3fbd681dc9c7e8e",
+      "sha256": "b77185df5b72ce89d2155a46e9068117de45c25fcb1e157de6b6dbb2f7e6dae5",
       "install_to": ".agentic-workflows/scripts/install-hooks.sh",
       "type": "script"
     },
