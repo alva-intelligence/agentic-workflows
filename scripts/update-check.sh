@@ -566,7 +566,13 @@ fi
 # ── Update local version and branch ─────────────────────────────────────────
 # Gate the .version write on successful regen — otherwise next run would see
 # matching versions and skip updating, leaving AGENTS.md stale against fragments.
-echo "$BRANCH" > "$CACHE_DIR/.branch"
+# A commit SHA is a frozen point, not something to track: persisting it would pin the workspace
+# to that commit forever. Branch names still persist (--branch=agentic keeps tracking agentic).
+if [[ "$BRANCH" =~ ^[0-9a-f]{7,40}$ ]]; then
+  warn "Branch '$BRANCH' looks like a commit SHA: one-off run, not saved to .branch (next run tracks '$(tr -d '[:space:]' < "$BRANCH_FILE" 2>/dev/null || echo main)')."
+else
+  echo "$BRANCH" > "$BRANCH_FILE"
+fi
 
 # Persist this cycle's manifest as the next run's prune baseline
 printf '%s\n' "$REMOTE_MANIFEST" > "$LOCAL_MANIFEST"

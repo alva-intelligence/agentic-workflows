@@ -1,9 +1,9 @@
 {
-  "version": "4.4.4",
+  "version": "4.4.5",
   "updated": "2026-12-10",
   "files": {
     "VERSION": {
-      "sha256": "c4f2e4aff75ea84c64d9f455c4499f47ab56ff8389daea6a1017ea4424d808e9",
+      "sha256": "4332395225db3faa7fcb6675c39e551bee1cd23dace2d2bcd72278b78e480f28",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -38,7 +38,7 @@
       "type": "template"
     },
     "scripts/update-check.sh": {
-      "sha256": "9c2c9baacb227328552e307ee811856465dc9447d7e67aeac650b38b3f719e42",
+      "sha256": "4bca928ef2e7bd602d810fea90d10e95d7b5952971165433318dd1a82fe25525",
       "install_to": ".agentic-workflows/scripts/update-check.sh",
       "type": "script"
     },
