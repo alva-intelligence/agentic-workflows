@@ -1,9 +1,9 @@
 {
-  "version": "4.4.3",
+  "version": "4.4.4",
   "updated": "2026-12-10",
   "files": {
     "VERSION": {
-      "sha256": "2c3e997bdb234d5b36999858897763b30d13b32e7ee5747e05d4bfe2ab6cc2b5",
+      "sha256": "c4f2e4aff75ea84c64d9f455c4499f47ab56ff8389daea6a1017ea4424d808e9",
       "install_to": ".agentic-workflows/VERSION",
       "type": "metadata"
     },
@@ -213,7 +213,7 @@
       "type": "script"
     },
     "scripts/session-gate.sh": {
-      "sha256": "75343d3e647b5c94f70803b73dad379c878e04adae9276ab3217c45ea8f1aecb",
+      "sha256": "99b1f76ea0bc00ea0e0498cb23abfc8659194fe101c8db9d788b17c157d79386",
       "install_to": ".agentic-workflows/scripts/session-gate.sh",
       "type": "script"
     },

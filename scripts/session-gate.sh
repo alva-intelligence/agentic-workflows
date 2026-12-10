@@ -94,11 +94,20 @@ tool)
         : > "$ack_f"; exit 0
       fi
       # read-only protocol commands only: no chaining/redirection/substitution, no option that writes or execs,
-      # nothing touching the gate dir, update-check only at its exact installed path.
-      if ! [[ "$c" =~ [\;\&\|\`\>\<$'\n']|'$('|agentic-gate|--output|-o[[:space:]=]|--upload-pack|--receive-pack|--ext-diff|--textconv|--exec|-c[[:space:]] ]]; then
+      # nothing touching the gate dir.
+      meta='[;&|`<>]|\$\('
+      if ! [[ "$c" =~ $meta ]] && ! [[ "$c" == *$'\n'* ]] && ! [[ "$c" =~ agentic-gate|--output|-o[[:space:]=]|--upload-pack|--receive-pack|--ext-diff|--textconv|--exec|-c[[:space:]] ]]; then
         if [[ "$c" =~ ^git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?(status|log|diff|rev-parse|rev-list|show-ref)([[:space:]]|$) ]]; then exit 0; fi
-        uc="$root/.agentic-workflows/scripts/update-check.sh"
-        case "$c" in "bash \"$uc"|"bash $uc"|"bash '$uc"|"bash \"$uc\""|"bash '$uc'") exit 0;; esac
+      fi
+      # update-check at its exact installed path (absolute, or relative when cwd is the workspace root),
+      # optionally followed by 2>&1 and | tail/head -N, which is how agents habitually run it.
+      u="$cmd"; sfx='2>&1'
+      [[ "$u" =~ ^(.*[^[:space:]])[[:space:]]*\|[[:space:]]*(tail|head)[[:space:]]+-[0-9]+[[:space:]]*$ ]] && u="${BASH_REMATCH[1]}"
+      u="${u%"${u##*[![:space:]]}"}"; u="${u%"$sfx"}"; u="${u%"${u##*[![:space:]]}"}"
+      if ! [[ "$u" =~ $meta ]] && ! [[ "$u" == *$'\n'* ]]; then
+        uc="$root/.agentic-workflows/scripts/update-check.sh"; rel=".agentic-workflows/scripts/update-check.sh"
+        case "$u" in "bash $uc"|"bash \"$uc\""|"bash '$uc'") exit 0;; esac
+        [ "$cwd" = "$root" ] && case "$u" in "bash $rel"|"bash ./$rel") exit 0;; esac
       fi
       ;;
     *)
@@ -106,8 +115,9 @@ tool)
       ;;
   esac
   line=""; [ -f "$status_f" ] && read -r line < "$status_f"
+  read -r want < "$nonce_f" 2>/dev/null
   echo "update-status: ${line:-unknown}" >&2
-  echo "BLOCKED: session gate not acknowledged (tool: ${tool:-?}). Do the Session Start Protocol (AGENTS.md Steps 0-4) from the gate context shown at session start, then run the exact 'ack' command printed there." >&2
+  echo "BLOCKED: session gate not acknowledged (tool: ${tool:-?}). Do the Session Start Protocol (AGENTS.md Steps 0-4), then ack with exactly: bash \"$root/.agentic-workflows/scripts/session-gate.sh\" ack ${want:-<nonce from the gate message>}." >&2
   exit 2
   ;;
 *) echo "usage: session-gate.sh start|tool|ack <nonce>" >&2; exit 64 ;;
