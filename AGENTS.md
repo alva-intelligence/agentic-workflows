@@ -485,7 +485,7 @@ For `auto_merge`, the canonical fail-closed conditions are in
   `--match-head-commit <reviewed-sha>` so a concurrent push fails safely.
 - Prefer native auto-merge/merge queue only if it enforces the same conditions; otherwise merge only
   after the final check immediately before the merge call.
-- Bounded watch: default 30 minutes and 3 fix rounds (user may override). Persist progress, deadline,
+- Bounded watch: default 30 minutes and 1 fix round (user may override). Persist progress, deadline,
   and rounds in the track file; the deadline and round count are preserved on resume, never reset.
   There is no background daemon. If the session cannot continue, pause and report as resumable —
   never pretend monitoring continues in the background.
@@ -496,8 +496,8 @@ For `auto_merge`, the canonical fail-closed conditions are in
 ### PR review phase
 
 Load `skills/pr-feedback/SKILL.md`: inventory every thread with pagination, classify (must-fix / nit
-/ question), fix or reply with rationale, and resolve only threads actually addressed. Loop until
-zero open threads. Do not re-request review unless the user says so. Any push invalidates
+/ question), fix or reply with rationale, and resolve only threads actually addressed. One round only: fix or reply, resolve, push; never wait
+for a review of the fix head. Re-request review only on rate limit with no review produced, or an explicit user ask. Any push invalidates
 head-specific proof; repeat the merge checks on the latest head before merging. Track review rounds,
 deadline, and fixes in the track file.
 
@@ -590,7 +590,7 @@ Examples:
   - Security audit summary (no high/critical findings)
 - **Target branch:** `develop` (api, web), `development` (ai-service, data-service, data-pipeline), or `main` (hocuspocus)
 - **Review:** A human/repo owner reviews on the PR. The orchestrator may address feedback and
-  resolve threads; re-request review only when the user says so.
+  resolve threads; re-request review only on rate limit with no review produced, or an explicit user ask.
 
 ### Delivery and Merge Authorization
 
@@ -614,7 +614,7 @@ Rules:
 - Never bypass, disable, or weaken branch protections; never force-push a shared branch; never push
   directly to `develop`/`development`/`main`.
 - Every push invalidates prior head-specific proof; repeat the checks on the new head.
-- A merge watch is bounded (default 30 minutes / 3 fix rounds; user may override). Persist progress,
+- A merge watch is bounded (default 30 minutes / 1 fix round; user may override). Persist progress,
   deadline, and rounds in the track; preserve them on resume. If the session cannot continue, pause
   as resumable — never claim background monitoring.
 - **Merge strategy:** Squash merge.

@@ -144,7 +144,7 @@ If any condition fails, do not merge. Report the failed condition, pause the del
 
 ## Bounded review watch
 
-- Default budget: **30 minutes** and **3 fix rounds**, unless the user overrides it for this task.
+- Default budget: **30 minutes** and **1 fix round**, unless the user overrides it for this task.
 - Persist the watch in the track: status (`not_started` / `watching` / `paused` / `done` / `expired`), deadline, max rounds, rounds used, last checked SHA, and the next action.
 - Each fix round = address feedback, push, re-verify, re-inventory. Every push resets head-specific proof.
 - On timeout, exhausted rounds, or session end: mark the watch `paused` or `expired` in the track with the exact next action. Never claim background monitoring continues; resume later from the persisted state.

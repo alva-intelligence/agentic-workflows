@@ -59,7 +59,7 @@ Examples:
   - Security audit summary (no high/critical findings)
 - **Target branch:** `develop` (api, web), `development` (ai-service, data-service, data-pipeline), or `main` (hocuspocus)
 - **Review:** A human/repo owner reviews on the PR. The orchestrator may address feedback and
-  resolve threads; re-request review only when the user says so.
+  resolve threads; re-request review only on rate limit with no review produced, or an explicit user ask.
 
 ### Delivery and Merge Authorization
 
@@ -83,7 +83,7 @@ Rules:
 - Never bypass, disable, or weaken branch protections; never force-push a shared branch; never push
   directly to `develop`/`development`/`main`.
 - Every push invalidates prior head-specific proof; repeat the checks on the new head.
-- A merge watch is bounded (default 30 minutes / 3 fix rounds; user may override). Persist progress,
+- A merge watch is bounded (default 30 minutes / 1 fix round; user may override). Persist progress,
   deadline, and rounds in the track; preserve them on resume. If the session cannot continue, pause
   as resumable — never claim background monitoring.
 - **Merge strategy:** Squash merge.

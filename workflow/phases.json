@@ -104,7 +104,7 @@
     },
     "pr_review": {
       "name": "PR Review",
-      "description": "PR has reviewer / bot feedback. The orchestrator loads the pr-feedback skill: inventories every thread with pagination, classifies each (must-fix / nit / question), drafts a fix or reply, applies, pushes, and resolves only threads actually addressed. Loops until zero open threads remain. No re-request of review unless the user says so. Any push invalidates head-specific proof; auto-merge checks must be repeated on the latest head before merging.",
+      "description": "PR has reviewer / bot feedback. The orchestrator loads the pr-feedback skill: inventories every thread with pagination, classifies each (must-fix / nit / question), drafts a fix or reply, applies, pushes, and resolves only threads actually addressed. One review round only; never waits for a review of the fix head. Re-requests review only on rate limit with no review produced, or an explicit user ask. Any push invalidates head-specific proof; auto-merge checks must be repeated on the latest head before merging.",
       "agent": null,
       "checkpoint": null,
       "auto_advance": false,

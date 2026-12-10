@@ -131,7 +131,7 @@ Agent:  [verifies both PRs actually report MERGED, records the human merge]
 
 Note: auto_merge is a separate per-task opt-in. The agent opens, monitors,
 fixes, and merges only under the full fail-closed conditions below, within a
-bounded watch (default 30 minutes / 3 fix rounds). It rechecks the latest head
+bounded watch (default 30 minutes / 1 fix round). It rechecks the latest head
 SHA immediately before merging and pins the merge with
 --match-head-commit <reviewed-sha>. data-pipeline needs a separate live-estate
 approval; production promotion stays separate human work.
@@ -258,7 +258,7 @@ Delivery is chosen once at the checkpoint, after independent verification. `deli
 7. **No bypass.** Never bypass branch protections, admin-merge, force-push a shared branch, or disable/skip a required check.
 8. **Native mechanisms.** Prefer a native auto-merge or merge queue only when it enforces these same conditions. Otherwise wait for checks and merge normally.
 
-**Bounded watch.** Default 30 minutes and 3 fix rounds, unless the user overrides one. Progress, deadline, rounds, and last checked head SHA live in the track; a timeout or session end pauses the watch as resumable. There is no background daemon; never claim background monitoring or completion.
+**Bounded watch.** Default 30 minutes and 1 fix round, unless the user overrides one. Progress, deadline, rounds, and last checked head SHA live in the track; a timeout or session end pauses the watch as resumable. There is no background daemon; never claim background monitoring or completion.
 
 **Live estates.** `data-pipeline` is live even on `development` — a merge is running work. `delivery: "auto_merge"` alone is insufficient: require a separate explicit approval for that task and record `live_merge_approved: true`. Production promotion remains separate human work; no workflow path performs or bypasses it.
 

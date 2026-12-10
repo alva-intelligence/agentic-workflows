@@ -301,7 +301,7 @@ For `auto_merge`, the canonical fail-closed conditions are in
   `--match-head-commit <reviewed-sha>` so a concurrent push fails safely.
 - Prefer native auto-merge/merge queue only if it enforces the same conditions; otherwise merge only
   after the final check immediately before the merge call.
-- Bounded watch: default 30 minutes and 3 fix rounds (user may override). Persist progress, deadline,
+- Bounded watch: default 30 minutes and 1 fix round (user may override). Persist progress, deadline,
   and rounds in the track file; the deadline and round count are preserved on resume, never reset.
   There is no background daemon. If the session cannot continue, pause and report as resumable —
   never pretend monitoring continues in the background.
@@ -312,8 +312,8 @@ For `auto_merge`, the canonical fail-closed conditions are in
 ### PR review phase
 
 Load `skills/pr-feedback/SKILL.md`: inventory every thread with pagination, classify (must-fix / nit
-/ question), fix or reply with rationale, and resolve only threads actually addressed. Loop until
-zero open threads. Do not re-request review unless the user says so. Any push invalidates
+/ question), fix or reply with rationale, and resolve only threads actually addressed. One round only: fix or reply, resolve, push; never wait
+for a review of the fix head. Re-request review only on rate limit with no review produced, or an explicit user ask. Any push invalidates
 head-specific proof; repeat the merge checks on the latest head before merging. Track review rounds,
 deadline, and fixes in the track file.
 
