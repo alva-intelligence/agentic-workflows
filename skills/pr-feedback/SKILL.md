@@ -19,6 +19,21 @@ full gate.
 - PR shows `CHANGES_REQUESTED`, failing required checks, or unresolved review threads.
 - The delivery checkpoint needs a merge decision.
 
+## One review round only
+
+Address review feedback in **one** round: inventory, fix or reply, resolve, push. Then stop. Never
+trigger a re-review (`/review` comment, re-request, re-run) and never wait for a bot review of the
+fix head. Feedback that arrives only on the fix head is reported, not looped on.
+
+Re-request review **only** when:
+
+1. **Rate limit:** the reviewer/bot hit a rate limit and no review was produced at all on the PR.
+2. **User asks:** the user explicitly asks for a re-review.
+
+Record the trigger (`rate_limit` or `user_request`) in the track when re-requesting. Otherwise a
+stale bot `CHANGES_REQUESTED` from the pre-fix head does not block a user-authorized merge once its
+threads are addressed and resolved.
+
 ## Delivery checkpoint (read before touching the PR)
 
 Delivery is a **per-task, explicit** choice recorded against the task and its PR. It is not a global
@@ -72,13 +87,13 @@ Persist the choice plus the bounded watch contract in the task's track file:
 | live_merge_approved | false (n/a unless data-pipeline) |
 | started_at | 2026-11-05T10:00:00Z |
 | deadline | 2026-11-05T10:30:00Z |
-| max_rounds | 3 |
+| max_rounds | 1 |
 | rounds_used | 0 |
 | last_checked_sha | <sha> |
 | status | watching (or not_started / paused / done / expired) |
 ```
 
-Default bounds are **30 minutes** and **3 fix rounds**; the user may override either. Persist the
+Default bounds are **30 minutes** and **1 fix round**; the user may override either. Persist the
 deadline and rounds before the first poll. A same-task resume keeps the original deadline and
 rounds — it does not get a fresh window. There is no background daemon: if the session stops, set
 `status: paused`, report the current evidence, and resume later. Never claim a PR is being watched
@@ -237,7 +252,8 @@ the watch bounds in the track before polling.
 
 1. **Re-inventory fully (Step 1).** Zero threads *before the expected review arrives* is not
    completion. A clean page is only meaningful after the configured reviewer/bot has actually
-   reviewed the current head.
+   reviewed the PR (the pre-fix head counts; do not wait for a review of the fix head, except on
+   the rate-limit / user-request triggers above).
 2. **Check required CI on this exact SHA.** Inventory **both** classic branch protection and
    branch rulesets; either can carry the applicable requirements. If a lookup fails and you cannot
    establish whether requirements apply, fail closed for `auto_merge` — do not assume "no
@@ -301,7 +317,7 @@ to one head; it is not a permission to merge "the PR" after further changes.
 
 **Bounds and failure:**
 
-- Default: 30 minutes, 3 fix rounds. The user may override either; persist the override.
+- Default: 30 minutes, 1 fix round. The user may override either; persist the override.
 - Before each round, check the deadline and rounds used. On timeout or exhausted rounds: stop,
   record `status: paused`, report the exact remaining blockers and the last verified SHA. Do not
   claim the watch continues in the background.
@@ -321,8 +337,8 @@ to one head; it is not a permission to merge "the PR" after further changes.
   of 30/50/100 is not "all threads".
 - Threads on a push that changed the diff become `isOutdated: true` — still resolve them only after
   addressing; outdated ≠ resolved.
-- **Zero threads before review arrives is not completion.** Wait for the expected reviewer/bot, then
-  re-inventory the latest head.
+- **Zero threads before the first review arrives is not completion.** Wait for the expected
+  reviewer/bot's first review (or a rate-limit notice), then re-inventory. Do not wait for a second.
 - **Every push invalidates prior head-specific proof.** Re-check checks, reviews, threads, and SHA
   immediately before merge.
 - Native auto-merge/queues can merge with unresolved threads if conversation resolution is not a
@@ -347,7 +363,7 @@ to one head; it is not a permission to merge "the PR" after further changes.
       head, no conflicts, branch protections intact.
 - [ ] `data-pipeline`: separate `live_merge_approved` recorded; production promotion left to a human.
 - [ ] Watch bounds/deadline/rounds/SHA persisted in the track; paused cleanly on timeout.
-- [ ] No re-review requested (unless the user said so).
+- [ ] No re-review requested (unless rate limit with no review produced, or the user said so).
 - [ ] Track file updated with the review round + fixes.
 
 ## References
